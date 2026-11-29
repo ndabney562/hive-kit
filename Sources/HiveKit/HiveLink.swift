@@ -3,9 +3,9 @@ import Foundation
 /// A link to one place in a Hive app (Hive build order #32, Link 62): build it in one app, open it in another, and
 /// say what happened when the app or the item isn't there. One table of routes, so every sender and receiver agrees.
 ///
-/// Routes (scheme = the app's lowercased name, as `HiveApp.url`):
+/// Routes (scheme = `HiveApp.scheme`, as `HiveApp.url`):
 /// - `<app>://`                 the app's first screen, for every Hive app
-/// - `hivetempo://today`        HiveTempo's Today
+/// - `hivetempo://today`        HiveGrind's Today
 /// - `hivetempo://task/<id>`    one task (ids end with their day: `<slug>-YYYY-MM-DD`)
 public enum HiveLink: Equatable, Hashable, Sendable {
     case open(HiveApp)
@@ -20,7 +20,7 @@ public enum HiveLink: Equatable, Hashable, Sendable {
     }
 
     public var url: URL {
-        let scheme = app.name.lowercased()
+        let scheme = app.scheme
         return switch self {
         case .open: URL(string: "\(scheme)://")!
         case .tempoToday: URL(string: "\(scheme)://today")!
@@ -36,12 +36,12 @@ public enum HiveLink: Equatable, Hashable, Sendable {
         return .tempoTask(id)
     }
 
-    /// What the link opens, in words ("HiveTempo › task reply-comments-2026-11-18").
+    /// What the link opens, in words ("HiveGrind › task reply-comments-2026-11-18").
     public var place: String {
         switch self {
         case .open(let app): app.name
-        case .tempoToday: "HiveTempo › Today"
-        case .tempoTask(let id): "HiveTempo › task \(id)"
+        case .tempoToday: "HiveGrind › Today"
+        case .tempoTask(let id): "HiveGrind › task \(id)"
         }
     }
 
@@ -49,7 +49,7 @@ public enum HiveLink: Equatable, Hashable, Sendable {
     /// id with characters an id never has). A receiver opens its first screen for nil.
     public static func parse(_ url: URL) -> HiveLink? {
         guard let scheme = url.scheme?.lowercased(),
-              let app = HiveApp.allCases.first(where: { $0.name.lowercased() == scheme }) else { return nil }
+              let app = HiveApp.allCases.first(where: { $0.scheme == scheme }) else { return nil }
         guard let c = URLComponents(url: url, resolvingAgainstBaseURL: false), c.query == nil, c.fragment == nil
         else { return nil }
         let parts = ([c.host ?? ""] + c.path.split(separator: "/").map(String.init)).filter { !$0.isEmpty }

@@ -132,5 +132,5 @@ if [ "$dry" -eq 0 ]; then
   [ -f "$ev_json" ] && echo "Commit release-evidence/$build/evidence.json (and its .gitignore) with the HANDOFF update."
   echo "Apple processes it in about 15 minutes; then it appears in App Store Connect › $name › TestFlight and in the TestFlight app on your iPhone."
   if [ -f "$here/Config/testflight-note.txt" ]; then cat "$here/Config/testflight-note.txt"; fi
-  echo "HiveTempo step (add under Next step in HANDOFF.md, not Apple Reminders): [Noah, ~2 min] Update $name in TestFlight (build $build). $evidence_line"
+  echo "HiveGrind step (add under Next step in HANDOFF.md, not Apple Reminders): [Noah, ~2 min] Update $name in TestFlight (build $build). $evidence_line"
 fi
