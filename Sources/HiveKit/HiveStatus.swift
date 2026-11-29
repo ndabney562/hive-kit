@@ -134,3 +134,12 @@ extension HiveFeedReader {
         }
     }
 }
+
+extension HiveApp {
+    /// The name to show for an app name read from data. Release evidence, feedback and build rows still say
+    /// "HiveTempo"; people see "HiveGrind" (Noah, 2026-11-29). Every other name is unchanged.
+    public static func shown(_ name: String) -> String { name == HiveApp.tempo.dataName ? HiveApp.tempo.name : name }
+
+    /// The name stored data uses for this app: HiveGrind's evidence and feedback keep "HiveTempo".
+    public var dataName: String { self == .tempo ? "HiveTempo" : name }
+}

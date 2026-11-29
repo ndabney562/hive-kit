@@ -18,6 +18,9 @@ struct HiveStatusTests {
         #expect(HiveApp.tempo.name == "HiveGrind")
         #expect(HiveApp.tempo.url.absoluteString == "hivetempo://")
         #expect(HiveApp.allCases.allSatisfy { $0.url.scheme == $0.scheme })
+        #expect(HiveApp.shown("HiveTempo") == "HiveGrind")
+        #expect(HiveApp.shown("HiveRounds") == "HiveRounds")
+        #expect(HiveApp.tempo.dataName == "HiveTempo" && HiveApp.mind.dataName == "HiveMind")
     }
 
     @Test func scoreLine() {
