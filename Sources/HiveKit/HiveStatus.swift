@@ -19,13 +19,23 @@ public enum HiveApp: String, CaseIterable, Sendable {
         switch self {
         case .mind: "HiveMind"
         case .score: "HiveScore"
-        case .tempo: "HiveTempo"
+        case .tempo: "HiveGrind"  // the name people see (Noah, 2026-11-29); its scheme and feed keep "tempo"
         case .world: "HiveWorld"
         }
     }
 
-    /// Opens the app (each Hive app registers this scheme).
-    public var url: URL { URL(string: "\(name.lowercased())://")! }
+    /// The URL scheme each Hive app registers. Not `name`: HiveTempo was renamed HiveGrind but kept `hivetempo://`.
+    public var scheme: String {
+        switch self {
+        case .mind: "hivemind"
+        case .score: "hivescore"
+        case .tempo: "hivetempo"
+        case .world: "hiveworld"
+        }
+    }
+
+    /// Opens the app.
+    public var url: URL { URL(string: "\(scheme)://")! }
 }
 
 /// One row of the menu's "Hive apps" section: a sibling app and its status in a few words.

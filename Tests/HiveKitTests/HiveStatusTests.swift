@@ -14,6 +14,10 @@ struct HiveStatusTests {
         #expect(HiveApp.allCases.map(\.feedName) == ["hivemind", "health-score", "hive-tempo", "hiveworld"])
         #expect(HiveApp.score.url.absoluteString == "hivescore://")
         #expect(HiveApp.mind.name == "HiveMind")
+        // HiveTempo is shown as HiveGrind but keeps its scheme (Noah, 2026-11-29)
+        #expect(HiveApp.tempo.name == "HiveGrind")
+        #expect(HiveApp.tempo.url.absoluteString == "hivetempo://")
+        #expect(HiveApp.allCases.allSatisfy { $0.url.scheme == $0.scheme })
     }
 
     @Test func scoreLine() {

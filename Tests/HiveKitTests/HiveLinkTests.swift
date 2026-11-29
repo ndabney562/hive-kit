@@ -31,7 +31,7 @@ struct HiveLinkTests {
     }
 
     @Test func fallbacksSayWhatHappened() {
-        #expect(HiveLink.tempoTask("x").notInstalled.hasPrefix("HiveTempo isn't on this iPhone"))
+        #expect(HiveLink.tempoTask("x").notInstalled.hasPrefix("HiveGrind isn't on this iPhone"))
         #expect(HiveLink.tempoTask("x").missing.contains("here is Today"))
         #expect(HiveLink.tempoToday.missing.isEmpty)
     }
