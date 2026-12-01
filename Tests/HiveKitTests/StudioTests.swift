@@ -206,6 +206,66 @@ private func routed(_ table: [String: Any]) -> StubTransport {
             #expect(StudioReader.date(s) == want, "\(s)")
         }
     }
+
+    @Test func extractsValidatedThumbnailsAcrossAllFivePlatformsAndDecodesLegacyJSON() async throws {
+        #expect(StudioPostStats.validHTTPSURL("https://cdn.example.com/a.jpg") == "https://cdn.example.com/a.jpg")
+        #expect(StudioPostStats.validHTTPSURL("http://cdn.example.com/a.jpg") == nil)
+        #expect(StudioPostStats.validHTTPSURL("javascript:alert(1)") == nil)
+        #expect(StudioPostStats.validHTTPSURL("") == nil)
+
+        let legacy = #"{"platform":"youtube","postID":"v0","title":"Old","postedAt":0,"url":"https://youtu.be/v0","metrics":{}}"#
+        let decoded = try JSONDecoder().decode(StudioPostStats.self, from: Data(legacy.utf8))
+        #expect(decoded.thumbnailURL == nil)
+
+        let ytStub = routed([
+            "/token": ["access_token": "a1", "expires_in": 3600],
+            "/channels": ["items": [["statistics": ["subscriberCount": "10"],
+                                     "contentDetails": ["relatedPlaylists": ["uploads": "UU"]]]]],
+            "/playlistItems": ["items": [[
+                "snippet": ["title": "YT", "publishedAt": "2026-11-28T15:00:00Z",
+                            "resourceId": ["videoId": "v1"],
+                            "thumbnails": ["high": ["url": "https://img.example.com/hq.jpg"],
+                                           "maxres": ["url": "http://insecure.example.com/max.jpg"]]]]]],
+            "/videos": ["items": []],
+            "/v2/reports": ["columnHeaders": [], "rows": []],
+        ])
+        let ytReport = try await reader(MemoryStudioVault(["google-oauth-client": "c|s", "youtube-refresh:UCtest": "r"]), ytStub).read(ytAccount)
+        #expect(ytReport.posts.first?.thumbnailURL == "https://img.example.com/hq.jpg")
+
+        let ttStub = routed([
+            "/oauth/token/": ["access_token": "act", "refresh_token": "rft"],
+            "/video/list/": ["data": ["videos": [["id": "t1", "title": "TT", "create_time": 1_795_900_000,
+                                                  "share_url": "https://t/1", "cover_image_url": "https://cdn.example.com/tt.jpg"]]]],
+            "/user/info/": ["data": ["user": ["follower_count": 5]]],
+        ])
+        let ttReport = try await reader(MemoryStudioVault(["tiktok-client": "k|s", "tiktok-token:open-1": "rft"]), ttStub).read(ttAccount)
+        #expect(ttReport.posts.first?.thumbnailURL == "https://cdn.example.com/tt.jpg")
+
+        let metaStub = routed([
+            "/ig-1": ["followers_count": 1],
+            "/ig-1/media": ["data": [["id": "m1", "caption": "IG", "timestamp": "2026-11-22T10:00:00+0000",
+                                      "permalink": "https://ig/1", "thumbnail_url": "https://cdn.example.com/ig.jpg"]]],
+            "/m1/insights": ["data": []],
+            "/page-1": ["followers_count": 1],
+            "/page-1/video_reels": ["data": [["id": "f1", "description": "FB", "created_time": "2026-11-16T12:00:00+0000",
+                                              "permalink_url": "/reel/f1", "picture": "https://cdn.example.com/fb.jpg"]]],
+            "/f1/video_insights": ["data": []],
+        ])
+        let igReport = try await reader(MemoryStudioVault(["meta-page:page-1": "EAA"]), metaStub).read(igAccount)
+        let fbReport = try await reader(MemoryStudioVault(["meta-page:page-1": "EAA"]), metaStub).read(fbAccount)
+        #expect(igReport.posts.first?.thumbnailURL == "https://cdn.example.com/ig.jpg")
+        #expect(fbReport.posts.first?.thumbnailURL == "https://cdn.example.com/fb.jpg")
+
+        let pinAccount = StudioAccount(platform: .pinterest, ref: "u/b", brand: "Test Brand", handle: "u")
+        let pinStub = routed([
+            "/oauth/token": ["access_token": "pa1", "expires_in": 3600],
+            "/boards/b/pins": ["items": [["id": "p1", "title": "Pin", "created_at": "2026-11-20T12:00:00",
+                                          "media": ["images": ["600x": ["url": "https://i.pinimg.example/600.jpg"]]]]]],
+            "/pins/p1/analytics": ["all": [:]],
+        ])
+        let pinReport = try await reader(MemoryStudioVault(["pinterest-client": "p|s", "pinterest-token:u": "pt"]), pinStub).read(pinAccount)
+        #expect(pinReport.posts.first?.thumbnailURL == "https://i.pinimg.example/600.jpg")
+    }
 }
 
 @Suite struct StudioWriterTests {

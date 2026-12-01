@@ -66,15 +66,27 @@ public struct StudioPostStats: Codable, Equatable, Sendable, Identifiable {
     public var postedAt: Date
     public var url: String
     public var metrics: [String: Double]
+    public var thumbnailURL: String?
 
     public init(platform: StudioPlatform, postID: String, title: String, postedAt: Date, url: String,
-                metrics: [String: Double] = [:]) {
+                metrics: [String: Double] = [:], thumbnailURL: String? = nil) {
         self.platform = platform
         self.postID = postID
         self.title = title
         self.postedAt = postedAt
         self.url = url
         self.metrics = metrics
+        self.thumbnailURL = Self.validHTTPSURL(thumbnailURL)
+    }
+
+    public static func validHTTPSURL(_ raw: String?) -> String? {
+        guard let raw else { return nil }
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty,
+              let parsed = URL(string: trimmed),
+              parsed.scheme?.lowercased() == "https",
+              let host = parsed.host, !host.isEmpty else { return nil }
+        return parsed.absoluteString
     }
 
     public var id: String { platform.rawValue + ":" + postID }
