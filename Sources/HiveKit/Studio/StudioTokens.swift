@@ -25,7 +25,7 @@ struct StudioNet: Sendable {
         return u
     }
 
-    func json(_ request: URLRequest, _ platform: StudioPlatform) async throws -> [String: Any] {
+    func data(_ request: URLRequest, _ platform: StudioPlatform) async throws -> Data {
         // A transport error carries the failing URL, and Graph puts the token in the query: never pass it on.
         let reply: HTTPReply
         do { reply = try await http.send(request) } catch {
@@ -35,7 +35,12 @@ struct StudioNet: Sendable {
         guard (200..<300).contains(reply.status) else {
             throw StudioError.platform(platform, reply.status, Self.scrub(text))
         }
-        guard let doc = try? JSONSerialization.jsonObject(with: reply.data) as? [String: Any] else {
+        return reply.data
+    }
+
+    func json(_ request: URLRequest, _ platform: StudioPlatform) async throws -> [String: Any] {
+        let raw = try await data(request, platform)
+        guard let doc = try? JSONSerialization.jsonObject(with: raw) as? [String: Any] else {
             throw StudioError.badAnswer("\(platform.name) sent something other than JSON")
         }
         return doc
@@ -101,18 +106,18 @@ public actor StudioTokens {
     private func refresh(_ account: StudioAccount) async throws -> String {
         let item = account.credentialItem
         guard let secret = vault.get(item) else { throw StudioError.notConnected(item) }
-        let doc: [String: Any]
+        let raw: Data
         switch account.platform {
         case .instagram, .facebook:
             return secret  // a Page token from a long-lived user token does not expire
         case .youtube:
             guard let c = vault.pair("google-oauth-client") else { throw StudioError.notConnected("google-oauth-client") }
-            doc = try await net.json(.form(StudioAPI.googleToken, [("client_id", c.0), ("client_secret", c.1),
-                                                                     ("refresh_token", secret),
-                                                                     ("grant_type", "refresh_token")]), .youtube)
+            raw = try await net.data(.form(StudioAPI.googleToken, [("client_id", c.0), ("client_secret", c.1),
+                                                                   ("refresh_token", secret),
+                                                                   ("grant_type", "refresh_token")]), .youtube)
         case .tiktok:
             guard let c = vault.pair("tiktok-client") else { throw StudioError.notConnected("tiktok-client") }
-            doc = try await net.json(.form(URL(string: StudioAPI.tiktok + "/oauth/token/")!,
+            raw = try await net.data(.form(URL(string: StudioAPI.tiktok + "/oauth/token/")!,
                                            [("client_key", c.0), ("client_secret", c.1),
                                             ("grant_type", "refresh_token"), ("refresh_token", secret)]), .tiktok)
         case .pinterest:
@@ -120,7 +125,10 @@ public actor StudioTokens {
             var r = URLRequest.form(URL(string: StudioAPI.pinterest + "/oauth/token")!,
                                     [("grant_type", "refresh_token"), ("refresh_token", secret)])
             r.setValue("Basic " + Data("\(c.0):\(c.1)".utf8).base64EncodedString(), forHTTPHeaderField: "Authorization")
-            doc = try await net.json(r, .pinterest)
+            raw = try await net.data(r, .pinterest)
+        }
+        guard let doc = try? JSONSerialization.jsonObject(with: raw) as? [String: Any] else {
+            throw StudioError.badAnswer("\(account.platform.name) sent something other than JSON")
         }
         guard let token = doc["access_token"] as? String, !token.isEmpty else {
             throw StudioError.badAnswer("\(account.platform.name) gave no access token")
