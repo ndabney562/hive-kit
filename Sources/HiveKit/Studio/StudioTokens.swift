@@ -26,7 +26,11 @@ struct StudioNet: Sendable {
     }
 
     func json(_ request: URLRequest, _ platform: StudioPlatform) async throws -> [String: Any] {
-        let reply = try await http.send(request)
+        // A transport error carries the failing URL, and Graph puts the token in the query: never pass it on.
+        let reply: HTTPReply
+        do { reply = try await http.send(request) } catch {
+            throw StudioError.badAnswer("\(platform.name) could not be reached")
+        }
         let text = String(decoding: reply.data.prefix(400), as: UTF8.self)
         guard (200..<300).contains(reply.status) else {
             throw StudioError.platform(platform, reply.status, Self.scrub(text))
@@ -70,9 +74,32 @@ public actor StudioTokens {
         self.now = now
     }
 
+    private var inflight: [String: Task<String, Error>] = [:]
+
+    /// One refresh per account at a time: a second caller waits for the first, so a rotated TikTok or Pinterest
+    /// refresh token is never sent twice (sending the dead one can lock the account out).
     public func access(_ account: StudioAccount) async throws -> String {
         let item = account.credentialItem
         if let hit = cache[item], hit.until > now().addingTimeInterval(60) { return hit.token }
+        if let running = inflight[item] { return try await running.value }
+        let task = Task { try await self.refresh(account) }
+        inflight[item] = task
+        defer { inflight[item] = nil }
+        return try await task.value
+    }
+
+    /// Caches the access token first, then saves the rotated refresh token (one retry). If saving fails the
+    /// access token still works this session, and the error says the phone must be reconnected from the Mac.
+    private func keep(_ item: String, rotated next: String?, token: String, life: Double) throws {
+        cache[item] = (token, now().addingTimeInterval(life))
+        guard let next, !next.isEmpty else { return }
+        do { try vault.put(item, next) } catch {
+            do { try vault.put(item, next) } catch { throw StudioError.vaultWriteFailed(item) }
+        }
+    }
+
+    private func refresh(_ account: StudioAccount) async throws -> String {
+        let item = account.credentialItem
         guard let secret = vault.get(item) else { throw StudioError.notConnected(item) }
         let doc: [String: Any]
         switch account.platform {
@@ -88,20 +115,19 @@ public actor StudioTokens {
             doc = try await net.json(.form(URL(string: StudioAPI.tiktok + "/oauth/token/")!,
                                            [("client_key", c.0), ("client_secret", c.1),
                                             ("grant_type", "refresh_token"), ("refresh_token", secret)]), .tiktok)
-            if let next = doc["refresh_token"] as? String, !next.isEmpty { try vault.put(item, next) }
         case .pinterest:
             guard let c = vault.pair("pinterest-client") else { throw StudioError.notConnected("pinterest-client") }
             var r = URLRequest.form(URL(string: StudioAPI.pinterest + "/oauth/token")!,
                                     [("grant_type", "refresh_token"), ("refresh_token", secret)])
             r.setValue("Basic " + Data("\(c.0):\(c.1)".utf8).base64EncodedString(), forHTTPHeaderField: "Authorization")
             doc = try await net.json(r, .pinterest)
-            if let next = doc["refresh_token"] as? String, !next.isEmpty { try vault.put(item, next) }
         }
         guard let token = doc["access_token"] as? String, !token.isEmpty else {
             throw StudioError.badAnswer("\(account.platform.name) gave no access token")
         }
         let life = (doc["expires_in"] as? Double) ?? (doc["expires_in"] as? Int).map(Double.init) ?? 3000
-        cache[item] = (token, now().addingTimeInterval(life))
+        let rotates = account.platform == .tiktok || account.platform == .pinterest
+        try keep(item, rotated: rotates ? doc["refresh_token"] as? String : nil, token: token, life: life)
         return token
     }
 }

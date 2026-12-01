@@ -75,7 +75,7 @@ public struct StudioSEO: Sendable {
             why.append(t.count < rule.length.lowerBound ? "Too short for \(platform.name) (\(t.count) letters)"
                                                          : "Gets cut off on \(platform.name) (\(t.count) letters)")
         }
-        let tags = t.split(separator: " ").filter { $0.hasPrefix("#") && $0.count > 1 }.count
+        let tags = t.split(whereSeparator: \.isWhitespace).filter { $0.hasPrefix("#") && $0.count > 1 }.count
         if rule.tags.contains(tags) { value += 15 } else {
             why.append(tags < rule.tags.lowerBound ? "Add \(rule.tags.lowerBound - tags) more hashtags"
                                                    : "Use at most \(rule.tags.upperBound) hashtags")

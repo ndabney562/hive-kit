@@ -25,9 +25,15 @@
   - **2026-11-17 (Gemini 4 Hydrogen): `HiveErrorText`, `OpenInApp` whitespace guard, `HiveStatus.line(_:WorldSummary)` tests.**
   - **2026-11-17 (Claude Opus 5.5): 1.17.0 `Budget.renewals`** (#4), **1.16.0 `BusinessSummary.budget`** (#3), **1.15.0 `Income.payouts`** (#2), **1.14.0 `BusinessSummary.income` + `IncomeGoal`** (#1).
   - Older Done entries (2026-11-07 to 2026-11-15): see [docs/HANDOFF-ARCHIVE.md](docs/HANDOFF-ARCHIVE.md).
-- **In progress:** Studio on the iPhone (Claude, 2026-12-01): screens in hive-tempo `StudioScreens.swift` from the approved mockup; the one-time hand-over of the Mac's tokens to the synced Keychain (`hivemind studio send-to-phone` + HiveGrind Mac app, docs/studio-phone.md). Until the hand-over, the phone has no tokens and shows "not connected on this phone yet".
+- **In progress:** Studio on the iPhone (Claude, 2026-12-01): screens in hive-tempo `StudioScreens.swift` from the approved mockup; the one-time hand-over of the Mac's tokens to the synced Keychain (`hivemind studio send-to-phone` + HiveGrind Mac app, docs/studio-phone.md). Until the hand-over, the phone has no tokens and shows "not connected on this phone yet". PR #71 also has `StudioWriter.setYouTubeTitle` (Optimize's Apply) and the fixes from a Claude review: one refresh per account at a time, rotated token cached before it is saved (`vaultWriteFailed`), transport errors drop the URL, zoneless Pinterest dates read as UTC, hashtags after a line break count. Open from that review: per-post calls should record failures in `missing` instead of failing the whole read; nits (duplicate IG missing note, word-boundary keyword match, locked-phone vs not-connected). PR #71 waits for an outside review (Gemini ~3am 2026-12-02, Codex 2026-12-05).
 - **Next step (exact):** none open for the shared packages. [Done 2026-11-23] 1.30.0 `AppGroup` adopted in HiveTempo (#164) and HiveWorld (#31); `hive-pattern scan` of the active apps shows no `app-group-container` hit. Not moved: HiveScore `Readings` (frozen), HiveBeat and HiveRounds (parked by Noah, 2026-11-23). Rerun `hive-pattern scan` when a new Hive app starts or a parked one restarts.
 - **Blockers:** none.
-- **Last test result:** 2026-12-01 (`claude/studio-phone-data`): `swift test` (188 tests in 22 suites) and all script suites (`testflight.test.sh`, `asc_check.test.sh`, `asc_public_link.test.sh`, `test_evidence.py`) passed; live `StudioLiveTests` 16 of 16 accounts ok.
+- **Last test result:** 2026-12-01 (`claude/studio-phone-data`): `swift test` (193 tests in 23 suites) and all script suites (`testflight.test.sh`, `asc_check.test.sh`, `asc_public_link.test.sh`, `test_evidence.py`) passed; live `StudioLiveTests` 16 of 16 accounts ok.
 - **Last commit hash:** see `git log -1`.
 - **Model + timestamp:** Claude Opus 5.5, 2026-12-01
+
+<!-- hivemind:auto -->
+- **Last test result:** `cd ~/AI.Stuff/Apps/Hive.Kit && swift test --filter Studio 2>&1 | grep -E "error:|✘|Test run" | head -20` → result unknown (2026-12-01T08:39:11-0500)
+- **Last commit hash:** 8a6c61c
+- **Model + timestamp:** claude / 2026-12-01T08:39:11-0500
+<!-- /hivemind:auto -->

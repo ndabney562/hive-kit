@@ -245,9 +245,13 @@ public struct StudioReader: Sendable {
             s.insert(":", at: s.index(s.endIndex, offsetBy: -2))
         }
         let f = ISO8601DateFormatter()
-        if let d = f.date(from: s) { return d }
-        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return f.date(from: s)
+        let fractional = ISO8601DateFormatter()
+        fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        // Pinterest sends no zone ('2026-11-30T12:00:00'); the Mac reads those as UTC, so the phone does too.
+        for text in [s, s + "Z"] {
+            if let d = f.date(from: text) ?? fractional.date(from: text) { return d }
+        }
+        return nil
     }
 
     static func day(_ d: Date) -> String {

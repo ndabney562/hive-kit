@@ -46,6 +46,40 @@ private func routed(_ table: [String: Any]) -> StubTransport {
         #expect(stub.form(0)["refresh_token"] == "rft.old!1.va")
     }
 
+    @Test func concurrentCallsShareOneTikTokRefresh() async throws {
+        let vault = MemoryStudioVault(["tiktok-client": "key|sec", "tiktok-token:open-1": "rft.old!1.va"])
+        let stub = StubTransport(script: [["access_token": "act.1", "refresh_token": "rft.new!2.va", "expires_in": 86400]])
+        let tokens = StudioTokens(vault: vault, http: stub, now: { fixedNow })
+        async let a = tokens.access(ttAccount)
+        async let b = tokens.access(ttAccount)
+        async let c = tokens.access(ttAccount)
+        #expect(try await [a, b, c] == ["act.1", "act.1", "act.1"])
+        #expect(stub.requests.count == 1)
+    }
+
+    @Test func failedRotationSaveStillCachesAndSaysSo() async throws {
+        struct LockedVault: StudioVault {
+            let inner = MemoryStudioVault(["tiktok-client": "key|sec", "tiktok-token:open-1": "rft.old!1.va"])
+            func get(_ item: String) -> String? { inner.get(item) }
+            func put(_ item: String, _ value: String) throws { throw StudioError.badAnswer("locked") }
+        }
+        let stub = StubTransport(script: [["access_token": "act.1", "refresh_token": "rft.new!2.va", "expires_in": 86400]])
+        let tokens = StudioTokens(vault: LockedVault(), http: stub, now: { fixedNow })
+        await #expect(throws: StudioError.vaultWriteFailed("tiktok-token:open-1")) { try await tokens.access(ttAccount) }
+        #expect(try await tokens.access(ttAccount) == "act.1")  // usable for this session, no second refresh
+        #expect(stub.requests.count == 1)
+    }
+
+    @Test func transportErrorsDropTheURL() async {
+        struct Down: Error, CustomStringConvertible { var description: String { "https://x?access_token=EAAsecret" } }
+        let stub = StubTransport { _ in throw Down() }
+        let tokens = StudioTokens(vault: MemoryStudioVault(["meta-page:page-1": "EAAsecret"]), http: stub)
+        let r = StudioReader(tokens: tokens, http: stub)
+        do { _ = try await r.read(fbAccount); Issue.record("expected an error") } catch {
+            #expect(!"\(error)".contains("EAAsecret"))
+        }
+    }
+
     @Test func metaPageTokenIsUsedAsIs() async throws {
         let vault = MemoryStudioVault(["meta-page:page-1": "EAApage"])
         let stub = StubTransport(script: [])
@@ -167,9 +201,43 @@ private func routed(_ table: [String: Any]) -> StubTransport {
     @Test func datesInEveryPlatformShape() {
         let want = Date(timeIntervalSince1970: 1_796_126_400)  // 2026-12-01T12:00:00Z
         for s in ["2026-12-01T12:00:00Z", "2026-12-01T12:00:00+0000", "2026-12-01T12:00:00+00:00",
-                  "2026-12-01T07:00:00-0500", "2026-12-01T12:00:00.000Z"] as [Any] + [1_796_126_400] {
+                  "2026-12-01T07:00:00-0500", "2026-12-01T12:00:00.000Z", "2026-12-01T12:00:00"] as [Any]
+                    + [1_796_126_400] {
             #expect(StudioReader.date(s) == want, "\(s)")
         }
+    }
+}
+
+@Suite struct StudioWriterTests {
+    @Test func titleChangeKeepsTheRestOfTheSnippet() async throws {
+        let stub = routed([
+            "/token": ["access_token": "a1", "expires_in": 3600],
+            "/videos": ["items": [["snippet": ["title": "honey is crazy", "description": "old desc", "tags": ["honey"],
+                                               "categoryId": "27", "channelTitle": "x", "thumbnails": [:]]]]],
+        ])
+        let vault = MemoryStudioVault(["google-oauth-client": "c|s", "youtube-refresh:UCtest": "r"])
+        let w = StudioWriter(tokens: StudioTokens(vault: vault, http: stub), http: stub)
+        try await w.setYouTubeTitle(ytAccount, video: "v1", title: " Why Honey Never Spoils ")
+        let put = try #require(stub.requests.first { $0.httpMethod == "PUT" })
+        let body = try #require(JSONSerialization.jsonObject(with: put.httpBody!) as? [String: Any])
+        let snippet = try #require(body["snippet"] as? [String: Any])
+        #expect(body["id"] as? String == "v1")
+        #expect(snippet["title"] as? String == "Why Honey Never Spoils")
+        #expect(snippet["description"] as? String == "old desc")
+        #expect(snippet["tags"] as? [String] == ["honey"])
+        #expect(snippet["categoryId"] as? String == "27")
+        #expect(snippet["thumbnails"] == nil)
+        #expect(put.url!.absoluteString.contains("part=snippet"))
+    }
+
+    @Test func badTitlesAreRefusedBeforeAnyCall() async {
+        let stub = StubTransport(script: [])
+        let w = StudioWriter(tokens: StudioTokens(vault: MemoryStudioVault(), http: stub), http: stub)
+        await #expect(throws: StudioError.badAnswer("YouTube titles can't contain < or >.")) {
+            try await w.setYouTubeTitle(ytAccount, video: "v1", title: "a <b>")
+        }
+        #expect(StudioWriter.titleProblem(String(repeating: "x", count: 101)) != nil)
+        #expect(stub.requests.isEmpty)
     }
 }
 
@@ -201,6 +269,9 @@ private func routed(_ table: [String: Any]) -> StubTransport {
         let s = StudioSEO.score("Why honey never spoils, even after 3,000 years in a tomb. Here is the science behind it",
                                 for: .tiktok, keywords: kws)
         #expect(s.reasons.contains("Add 3 more hashtags"))
+        let tagged = StudioSEO.score("Why honey never spoils\n#honey #science #history",
+                                     for: .tiktok, keywords: kws)
+        #expect(!tagged.reasons.contains { $0.contains("hashtag") }, "\(tagged)")
     }
 
     struct FixedEngine: HiveAIEngine {

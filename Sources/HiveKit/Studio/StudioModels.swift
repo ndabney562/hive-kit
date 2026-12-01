@@ -109,6 +109,8 @@ public enum StudioError: Error, Equatable, Sendable {
     /// The platform answered with an error status; `text` has tokens scrubbed.
     case platform(StudioPlatform, Int, String)
     case badAnswer(String)
+    /// A rotated refresh token could not be saved (phone locked or Keychain busy); reconnect from the Mac.
+    case vaultWriteFailed(String)
 }
 
 extension StudioError: LocalizedError {
@@ -117,6 +119,7 @@ extension StudioError: LocalizedError {
         case .notConnected(let item): "Not connected on this phone yet (\(item))."
         case .platform(let p, let status, let text): "\(p.name) said \(status): \(text)"
         case .badAnswer(let what): "Unexpected answer: \(what)"
+        case .vaultWriteFailed: "Couldn't save the new sign-in on this phone. Send the accounts from the Mac again."
         }
     }
 }
