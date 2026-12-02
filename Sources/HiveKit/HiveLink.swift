@@ -5,7 +5,7 @@ import Foundation
 ///
 /// Routes (scheme = `HiveApp.scheme`, as `HiveApp.url`):
 /// - `<app>://`                 the app's first screen, for every Hive app
-/// - `hivetempo://today`        HiveGrind's Today
+/// - `hivetempo://today`        HiveMind AI's Today
 /// - `hivetempo://task/<id>`    one task (ids end with their day: `<slug>-YYYY-MM-DD`)
 public enum HiveLink: Equatable, Hashable, Sendable {
     case open(HiveApp)
@@ -36,12 +36,12 @@ public enum HiveLink: Equatable, Hashable, Sendable {
         return .tempoTask(id)
     }
 
-    /// What the link opens, in words ("HiveGrind › task reply-comments-2026-11-18").
+    /// What the link opens, in words ("HiveMind AI › task reply-comments-2026-11-18").
     public var place: String {
         switch self {
         case .open(let app): app.name
-        case .tempoToday: "HiveGrind › Today"
-        case .tempoTask(let id): "HiveGrind › task \(id)"
+        case .tempoToday: "HiveMind AI › Today"
+        case .tempoTask(let id): "HiveMind AI › task \(id)"
         }
     }
 

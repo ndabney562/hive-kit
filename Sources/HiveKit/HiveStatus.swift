@@ -19,12 +19,12 @@ public enum HiveApp: String, CaseIterable, Sendable {
         switch self {
         case .mind: "HiveMind"
         case .score: "HiveScore"
-        case .tempo: "HiveGrind"  // the name people see (Noah, 2026-11-29); its scheme and feed keep "tempo"
+        case .tempo: "HiveMind AI"  // the name people see (HiveGrind 2026-11-29, HiveMind AI since 2026-12-01); its scheme and feed keep "tempo"
         case .world: "HiveWorld"
         }
     }
 
-    /// The URL scheme each Hive app registers. Not `name`: HiveTempo was renamed HiveGrind but kept `hivetempo://`.
+    /// The URL scheme each Hive app registers. Not `name`: HiveTempo was renamed HiveGrind, then HiveMind AI, but kept `hivetempo://`.
     public var scheme: String {
         switch self {
         case .mind: "hivemind"
@@ -137,9 +137,9 @@ extension HiveFeedReader {
 
 extension HiveApp {
     /// The name to show for an app name read from data. Release evidence, feedback and build rows still say
-    /// "HiveTempo"; people see "HiveGrind" (Noah, 2026-11-29). Every other name is unchanged.
-    public static func shown(_ name: String) -> String { name == HiveApp.tempo.dataName ? HiveApp.tempo.name : name }
+    /// "HiveTempo"; people see "HiveMind AI" (since 2026-12-01; "HiveGrind" rows from 2026-11-29 to 12-01 show it too). Every other name is unchanged.
+    public static func shown(_ name: String) -> String { name == HiveApp.tempo.dataName || name == "HiveGrind" ? HiveApp.tempo.name : name }
 
-    /// The name stored data uses for this app: HiveGrind's evidence and feedback keep "HiveTempo".
+    /// The name stored data uses for this app: HiveMind AI's evidence and feedback keep "HiveTempo".
     public var dataName: String { self == .tempo ? "HiveTempo" : name }
 }
