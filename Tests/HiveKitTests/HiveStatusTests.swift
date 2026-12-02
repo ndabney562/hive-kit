@@ -18,7 +18,8 @@ struct HiveStatusTests {
         #expect(HiveApp.tempo.name == "HiveMind AI")
         #expect(HiveApp.tempo.url.absoluteString == "hivetempo://")
         #expect(HiveApp.allCases.allSatisfy { $0.url.scheme == $0.scheme })
-        #expect(HiveApp.shown("HiveTempo") == "HiveMind AI" && HiveApp.shown("HiveGrind") == "HiveMind AI")
+        #expect(HiveApp.shown("HiveTempo") == "HiveMind AI")
+        #expect(HiveApp.shown("HiveGrind") == "HiveMind AI")
         #expect(HiveApp.shown("HiveRounds") == "HiveRounds")
         #expect(HiveApp.tempo.dataName == "HiveTempo" && HiveApp.mind.dataName == "HiveMind")
     }

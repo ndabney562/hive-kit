@@ -52,7 +52,7 @@ HOME="$t/my home" sh "$here/testflight.sh" "$t/app" Demo Demo --dry-run | grep -
 out=$(OSA_LOG="$t/osa.log" HIVE_BUILD=7 HOME="$t/my home" PATH="$t:$PATH" sh "$here/testflight.sh" "$t/app" Demo "Demo App")
 echo "$out" | grep -q "KEY=\[$t/my home/.appstoreconnect/private_keys/AuthKey_K1.p8\]" || fail "key path split: $out"
 [ -f "$t/osa.log" ] && fail "no Apple Reminders item (reminders live only in HiveMind AI)"
-echo "$out" | grep -q "HiveMind AI step (add under Next step in HANDOFF.md, not Apple Reminders): \[Noah, ~2 min\] Update Demo App in TestFlight (build 7). Ready: 3 tests pass, 2 screens" || fail "HiveGrind step line: $out"
+echo "$out" | grep -q "HiveMind AI step (add under Next step in HANDOFF.md, not Apple Reminders): \[Noah, ~2 min\] Update Demo App in TestFlight (build 7). Ready: 3 tests pass, 2 screens" || fail "HiveMind AI step line: $out"
 [ "$(cat "$t/ev.args")" = "$t/app --build 7 --app Demo" ] || fail "evidence arguments: $(cat "$t/ev.args")"
 # The archive goes through heavy-guard (a fake one records its arguments, then runs the command).
 printf '#!/bin/sh\necho "$@" > "$GUARD_LOG"; shift 2; exec "$@"\n' > "$t/guard" && chmod +x "$t/guard"

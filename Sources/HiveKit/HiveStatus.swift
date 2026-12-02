@@ -138,7 +138,12 @@ extension HiveFeedReader {
 extension HiveApp {
     /// The name to show for an app name read from data. Release evidence, feedback and build rows still say
     /// "HiveTempo"; people see "HiveMind AI" (since 2026-12-01; "HiveGrind" rows from 2026-11-29 to 12-01 show it too). Every other name is unchanged.
-    public static func shown(_ name: String) -> String { name == HiveApp.tempo.dataName || name == "HiveGrind" ? HiveApp.tempo.name : name }
+    public static func shown(_ name: String) -> String {
+        name == HiveApp.tempo.dataName || HiveApp.tempoFormerNames.contains(name) ? HiveApp.tempo.name : name
+    }
+
+    /// Names HiveTempo was shown under before HiveMind AI, which stored rows may still carry.
+    public static let tempoFormerNames: Set<String> = ["HiveGrind"]
 
     /// The name stored data uses for this app: HiveMind AI's evidence and feedback keep "HiveTempo".
     public var dataName: String { self == .tempo ? "HiveTempo" : name }

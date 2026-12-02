@@ -106,7 +106,7 @@ public struct HiveSearchIndex: Sendable {
                     kind: .task,
                     scope: scope,
                     title: task.title,
-                    subtitle: "HiveMind AI (\(role)) · \(timing)",
+                    subtitle: "\(HiveApp.tempo.name) (\(role)) · \(timing)",
                     body: "\(task.title)\nDate: \(tempo.date) (\(tempo.done)/\(tempo.total) done, \(tempo.state))",
                     date: tempo.date,
                     freshness: .current,

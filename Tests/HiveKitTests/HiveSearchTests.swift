@@ -242,6 +242,7 @@ struct HiveSearchTests {
         let firstTask = try #require(taskHits.first(where: { $0.item.kind == .task })?.item)
         #expect(firstTask.target.kind == .hiveLink)
         #expect(firstTask.target.hiveLink != nil)
+        #expect(firstTask.subtitle?.hasPrefix("HiveMind AI (") == true)  // the name people see (2026-12-01), not HiveGrind
 
         // Strict data boundary: querying `partner` scope must never return `personal` items.
         let partnerHits = index.search(SearchQuery(text: "", scopes: ["partner"]))
