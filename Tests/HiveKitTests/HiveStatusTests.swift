@@ -77,7 +77,7 @@ struct HiveStatusTests {
             if u.contains("health-score.json") { return feed.contents(score) }
             return json(["message": "boom"], status: 500)
         }
-        let rows = await HiveFeedReader(client: feed.client(stub)).statuses(except: .tempo, now: now)
+        let rows = await HiveFeedReader(client: feed.client(stub), repo: "example/hivemind").statuses(except: .tempo, now: now)
         #expect(rows.map(\.app) == [.mind, .score, .world])
         #expect(rows[0].line == "No status yet")
         let want = try #require(try HiveFeed.decode(score, as: ScoreSummary.self)).summary.score
