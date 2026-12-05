@@ -35,6 +35,28 @@ struct EntitlementLogicTests {
                                               config: config, now: now).has(.beat))
     }
 
+    @Test func aBillingGracePeriodKeepsAccessPastTheExpiry() {
+        let lapsed = EntitlementSnapshot(productID: "com.noahdabney.hive.studio.monthly",
+                                         expirationDate: now.addingTimeInterval(-3600),
+                                         gracePeriodExpirationDate: now.addingTimeInterval(3 * 86400))
+        #expect(EntitlementLogic.entitlements([lapsed], config: config, now: now).has(.studio))
+        #expect(!EntitlementLogic.entitlements([lapsed], config: config, now: now.addingTimeInterval(4 * 86400)).has(.studio))
+    }
+
+    @Test func nextChangeIsTheSoonestLiveAccessEnd() {
+        let soon = now.addingTimeInterval(60), later = now.addingTimeInterval(3600)
+        let snapshots = [
+            EntitlementSnapshot(productID: "com.noahdabney.hive.studio.monthly", expirationDate: later),
+            EntitlementSnapshot(productID: "com.noahdabney.hive.beat.monthly", expirationDate: soon),
+            EntitlementSnapshot(productID: "com.noahdabney.hive.rounds.monthly", expirationDate: now.addingTimeInterval(-1)),
+            EntitlementSnapshot(productID: "com.other.app.thing", expirationDate: now.addingTimeInterval(5)),
+        ]
+        #expect(EntitlementLogic.nextChange(snapshots, config: config, now: now) == soon)
+        #expect(EntitlementLogic.nextChange([EntitlementSnapshot(productID: "com.noahdabney.hive.pro.yearly",
+                                                                 expirationDate: nil)],
+                                            config: config, now: now) == nil)
+    }
+
     @Test func familySharingFollowsTheConfig() {
         let shared = [EntitlementSnapshot(productID: "com.noahdabney.hive.rounds.monthly", expirationDate: now + 60,
                                           isFamilyShared: true)]

@@ -64,16 +64,19 @@ struct StoreKitSessionTests {
         #expect(fresh.has(.beat))
     }
 
+    /// The period runs out while the store stays open: no transaction arrives for an expiry, so the store's own
+    /// timer at the expiry date has to lock the add-on (nothing in the test refreshes it).
     @Test func expiryLocksTheAddOnAgain() async throws {
+        session.timeRate = .oneRenewalEveryTwoSeconds
+        defer { session.timeRate = .realTime }
+        store.start()
+        #expect(await eventually { !store.products.isEmpty })
         try await session.buyProduct(identifier: "com.noahdabney.hive.rounds.monthly")
-        await store.refreshEntitlements()
-        #expect(store.has(.rounds))
-        // The user cancels (auto-renew off), then the period ends. With auto-renew on, the test store may renew right
-        // after an expiry and the add-on would stay unlocked, as it should for a paying user.
+        // The user cancels (auto-renew off), so the period that is running is the last one.
         let id = try #require(session.allTransactions().first { $0.productIdentifier == "com.noahdabney.hive.rounds.monthly" }?.identifier)
         try session.disableAutoRenewForTransaction(identifier: id)
-        try session.expireSubscription(productIdentifier: "com.noahdabney.hive.rounds.monthly")
-        #expect(await eventually { await store.refreshEntitlements(); return !store.has(.rounds) })
+        #expect(await eventually { store.has(.rounds) })
+        #expect(await eventually { !store.has(.rounds) })
     }
 
     @Test func refundLocksTheAddOnAgain() async throws {

@@ -134,24 +134,36 @@ public struct EntitlementSnapshot: Equatable, Sendable {
     public let revocationDate: Date?
     public let isUpgraded: Bool
     public let isFamilyShared: Bool
+    /// Set while a renewal payment has failed and Billing Grace Period keeps access on: the subscriber keeps the
+    /// add-on until this date even though `expirationDate` has passed.
+    public let gracePeriodExpirationDate: Date?
 
     public init(productID: String, expirationDate: Date?, revocationDate: Date? = nil, isUpgraded: Bool = false,
-                isFamilyShared: Bool = false) {
+                isFamilyShared: Bool = false, gracePeriodExpirationDate: Date? = nil) {
         self.productID = productID
         self.expirationDate = expirationDate
         self.revocationDate = revocationDate
         self.isUpgraded = isUpgraded
         self.isFamilyShared = isFamilyShared
+        self.gracePeriodExpirationDate = gracePeriodExpirationDate
+    }
+
+    /// When access ends: the later of the expiry and the grace period; nil for a lifetime unlock.
+    public var accessEndDate: Date? {
+        guard let expirationDate else { return nil }
+        guard let grace = gracePeriodExpirationDate else { return expirationDate }
+        return max(expirationDate, grace)
     }
 }
 
 public enum EntitlementLogic {
     /// True when the snapshot is live: not refunded or revoked, not replaced by an upgrade, not expired (no expiry =
-    /// lifetime unlock), and not family-shared when the config turns sharing off.
+    /// lifetime unlock; a billing grace period extends the expiry), and not family-shared when the config turns
+    /// sharing off.
     public static func isLive(_ s: EntitlementSnapshot, config: EntitlementConfig, now: Date) -> Bool {
         s.revocationDate == nil
             && !s.isUpgraded
-            && (s.expirationDate.map { $0 > now } ?? true)
+            && (s.accessEndDate.map { $0 > now } ?? true)
             && (config.allowsFamilySharing || !s.isFamilyShared)
     }
 
@@ -163,6 +175,14 @@ public enum EntitlementLogic {
             active.formUnion(config.grants(for: s.productID))
         }
         return Entitlements(active)
+    }
+
+    /// The next moment a live snapshot runs out, so a running store re-reads then: an expiry while the app stays
+    /// open (offline too) makes no new transaction, so nothing else would lock the add-on. Nil when nothing runs out.
+    public static func nextChange(_ snapshots: [EntitlementSnapshot], config: EntitlementConfig,
+                                  now: Date) -> Date? {
+        snapshots.filter { isLive($0, config: config, now: now) && !config.grants(for: $0.productID).isEmpty }
+            .compactMap(\.accessEndDate).min()
     }
 
     /// Debug override for screenshots and UI tests: launch argument `-HiveEntitlementsForce "studio,beat"`

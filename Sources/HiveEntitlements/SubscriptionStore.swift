@@ -18,6 +18,8 @@ public final class SubscriptionStore {
     /// Debug-only override (launch argument `-HiveEntitlementsForce "studio,beat"` or `all`).
     private let forced: Set<Entitlement>
     @ObservationIgnored private var updatesTask: Task<Void, Never>?
+    /// Wakes the store when the next live subscription runs out (see `EntitlementLogic.nextChange`).
+    @ObservationIgnored private var expiryTask: Task<Void, Never>?
     @ObservationIgnored private let now: @Sendable () -> Date
 
     public init(config: EntitlementConfig, defaults: UserDefaults = .standard,
@@ -34,6 +36,7 @@ public final class SubscriptionStore {
 
     isolated deinit {
         updatesTask?.cancel()
+        expiryTask?.cancel()
     }
 
     public func has(_ entitlement: Entitlement) -> Bool {
@@ -74,10 +77,23 @@ public final class SubscriptionStore {
         var snapshots: [EntitlementSnapshot] = []
         for await result in Transaction.currentEntitlements {
             guard case .verified(let t) = result else { continue }
-            snapshots.append(Self.snapshot(t))
+            snapshots.append(await Self.snapshot(t))
         }
-        let live = EntitlementLogic.entitlements(snapshots, config: config, now: now())
+        let at = now()
+        let live = EntitlementLogic.entitlements(snapshots, config: config, now: at)
         entitlements = Entitlements(live.active.union(forced))
+        scheduleRefresh(at: EntitlementLogic.nextChange(snapshots, config: config, now: at), from: at)
+    }
+
+    private func scheduleRefresh(at date: Date?, from start: Date) {
+        expiryTask?.cancel()
+        guard let date else { expiryTask = nil; return }
+        let wait = max(date.timeIntervalSince(start), 0) + 1
+        expiryTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(wait))
+            guard !Task.isCancelled else { return }
+            await self?.refreshEntitlements()
+        }
     }
 
     public enum PurchaseOutcome: Equatable, Sendable {
@@ -117,10 +133,18 @@ public final class SubscriptionStore {
         await refreshEntitlements()
     }
 
-    static func snapshot(_ t: Transaction) -> EntitlementSnapshot {
-        EntitlementSnapshot(productID: t.productID, expirationDate: t.expirationDate,
-                            revocationDate: t.revocationDate, isUpgraded: t.isUpgraded,
-                            isFamilyShared: t.ownershipType == .familyShared)
+    static func snapshot(_ t: Transaction) async -> EntitlementSnapshot {
+        // Billing Grace Period: StoreKit keeps a subscription in `currentEntitlements` past its expiry while a failed
+        // renewal is retried; the renewal info says until when.
+        var grace: Date?
+        if t.productType == .autoRenewable, let status = await t.subscriptionStatus, status.state == .inGracePeriod,
+           case .verified(let info) = status.renewalInfo {
+            grace = info.gracePeriodExpirationDate
+        }
+        return EntitlementSnapshot(productID: t.productID, expirationDate: t.expirationDate,
+                                   revocationDate: t.revocationDate, isUpgraded: t.isUpgraded,
+                                   isFamilyShared: t.ownershipType == .familyShared,
+                                   gracePeriodExpirationDate: grace)
     }
 }
 #endif
