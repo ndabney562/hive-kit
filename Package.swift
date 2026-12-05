@@ -8,6 +8,9 @@ let package = Package(
     platforms: [.iOS("27.0"), .macOS("27.0")],
     products: [
         .library(name: "HiveKit", targets: ["HiveKit"]),
+        // Paid add-ons (HiveBeat, HiveStudio, HiveRounds and bundles): StoreKit 2 entitlements, no server, no third party.
+        // Its views (locked card, paywall sheet) live in hive-design.
+        .library(name: "HiveEntitlements", targets: ["HiveEntitlements"]),
     ],
     targets: [
         .target(name: "HiveKit"),
@@ -16,6 +19,9 @@ let package = Package(
         .executableTarget(name: "hive-pattern", dependencies: ["HiveKit"]),
         .executableTarget(name: "hive-search", dependencies: ["HiveKit"]),
         .executableTarget(name: "hive-voice", dependencies: ["HiveKit"]),
+        .target(name: "HiveEntitlements"),
         .testTarget(name: "HiveKitTests", dependencies: ["HiveKit"]),
+        .testTarget(name: "HiveEntitlementsTests", dependencies: ["HiveEntitlements"],
+                    resources: [.copy("Hive.storekit")]),
     ]
 )

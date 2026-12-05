@@ -1,0 +1,255 @@
+{
+  "identifier": "5C1E6A2B-7F3D-4B8E-9A11-2D4C6E8F0A13",
+  "nonRenewingSubscriptions": [],
+  "products": [],
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_locale": "en_US",
+    "_storefront": "USA",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [
+    {
+      "id": "21000001",
+      "localizations": [],
+      "name": "Hive Beat",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "2.99",
+          "familyShareable": true,
+          "groupNumber": 1,
+          "internalID": "6750000001",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Tuner and solf\u00e8ge coach",
+              "displayName": "HiveBeat Monthly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.noahdabney.hive.beat.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "HiveBeat monthly",
+          "subscriptionGroupID": "21000001",
+          "type": "RecurringSubscription"
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "19.99",
+          "familyShareable": true,
+          "groupNumber": 1,
+          "internalID": "6750000002",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Tuner and solf\u00e8ge coach",
+              "displayName": "HiveBeat Yearly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.noahdabney.hive.beat.yearly",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "HiveBeat yearly",
+          "subscriptionGroupID": "21000001",
+          "type": "RecurringSubscription"
+        }
+      ]
+    },
+    {
+      "id": "21000002",
+      "localizations": [],
+      "name": "Hive Studio",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "4.99",
+          "familyShareable": true,
+          "groupNumber": 1,
+          "internalID": "6750000003",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Per-post numbers and SEO for your channels",
+              "displayName": "HiveStudio Monthly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.noahdabney.hive.studio.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "HiveStudio monthly",
+          "subscriptionGroupID": "21000002",
+          "type": "RecurringSubscription"
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "39.99",
+          "familyShareable": true,
+          "groupNumber": 1,
+          "internalID": "6750000004",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Per-post numbers and SEO for your channels",
+              "displayName": "HiveStudio Yearly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.noahdabney.hive.studio.yearly",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "HiveStudio yearly",
+          "subscriptionGroupID": "21000002",
+          "type": "RecurringSubscription"
+        }
+      ]
+    },
+    {
+      "id": "21000003",
+      "localizations": [],
+      "name": "Hive Rounds",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "2.99",
+          "familyShareable": true,
+          "groupNumber": 1,
+          "internalID": "6750000005",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Rounds digests and posting",
+              "displayName": "HiveRounds Monthly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.noahdabney.hive.rounds.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "HiveRounds monthly",
+          "subscriptionGroupID": "21000003",
+          "type": "RecurringSubscription"
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "19.99",
+          "familyShareable": true,
+          "groupNumber": 1,
+          "internalID": "6750000006",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Rounds digests and posting",
+              "displayName": "HiveRounds Yearly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.noahdabney.hive.rounds.yearly",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "HiveRounds yearly",
+          "subscriptionGroupID": "21000003",
+          "type": "RecurringSubscription"
+        }
+      ]
+    },
+    {
+      "id": "21000004",
+      "localizations": [],
+      "name": "Hive Bundles",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "5.99",
+          "familyShareable": true,
+          "groupNumber": 2,
+          "internalID": "6750000007",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Studio and Rounds",
+              "displayName": "Creator bundle Monthly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.noahdabney.hive.creator.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Creator bundle monthly",
+          "subscriptionGroupID": "21000004",
+          "type": "RecurringSubscription"
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "49.99",
+          "familyShareable": true,
+          "groupNumber": 2,
+          "internalID": "6750000008",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Studio and Rounds",
+              "displayName": "Creator bundle Yearly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.noahdabney.hive.creator.yearly",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Creator bundle yearly",
+          "subscriptionGroupID": "21000004",
+          "type": "RecurringSubscription"
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "7.99",
+          "familyShareable": true,
+          "groupNumber": 1,
+          "internalID": "6750000009",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Every Hive add-on",
+              "displayName": "Pro bundle Monthly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.noahdabney.hive.pro.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Pro bundle monthly",
+          "subscriptionGroupID": "21000004",
+          "type": "RecurringSubscription"
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "59.99",
+          "familyShareable": true,
+          "groupNumber": 1,
+          "internalID": "6750000010",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Every Hive add-on",
+              "displayName": "Pro bundle Yearly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.noahdabney.hive.pro.yearly",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Pro bundle yearly",
+          "subscriptionGroupID": "21000004",
+          "type": "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}

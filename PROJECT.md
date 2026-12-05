@@ -4,8 +4,8 @@ The Hive apps' shared logic as a Swift package (Noah, 2026-11-07: one Hive frame
 
 - **Repo URL:** https://github.com/ndabney562/hive-kit (public)
 - **Branch:** main (feature branches and PRs)
-- **Test command:** `swift test && sh scripts/testflight.test.sh && sh scripts/asc_check.test.sh && sh scripts/asc_public_link.test.sh && python3 -I scripts/test_evidence.py` (from the repo root)
-- **Stack:** Swift 6 package, Foundation only (Keychain code only where `Security` exists), macOS and Linux CI.
+- **Test command:** `swift test && sh scripts/testflight.test.sh && sh scripts/asc_check.test.sh && sh scripts/asc_public_link.test.sh && python3 -I scripts/test_evidence.py && (cd StoreKitHost && ~/agent-rules/scripts/heavy-guard --retry-quiet hive-kit-storekit -- xcodebuild -project StoreKitHost.xcodeproj -scheme StoreKitHost -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test)` (from the repo root; the last part runs the StoreKit tests hosted in a never-shipped app, which `SKTestSession` needs)
+- **Stack:** Swift 6 package, Foundation only (Keychain code only where `Security` exists; `HiveEntitlements` uses StoreKit and SwiftUI only where they exist), macOS and Linux CI.
 
 ## Rules
 - No secrets, tokens or personal data: the repo is public. The GitHub App client ID is public by design.
@@ -21,4 +21,5 @@ The Hive apps' shared logic as a Swift package (Noah, 2026-11-07: one Hive frame
 - [x] HiveScore uses it (its own copies removed; gains HiveTempo's sign-out race fix)
 - [x] HiveMind's iOS app uses it where it overlaps
 - [x] Hive feed: three apps publish, one link live (spec 2026-11-08)
+- [x] Paid add-ons: `HiveEntitlements` (StoreKit 2 store, entitlements in the SwiftUI environment, StoreKit tests; 1.36.0)
 - [x] "How to use" guide data and checks (`Guide`, `GuideLaunch`, `GuideCoverage`; 1.8.0, hive-design plan 2026-11-11-hive-guide)
