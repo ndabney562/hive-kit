@@ -1,0 +1,126 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+		A1E0C0000000000000000101 = {isa = PBXBuildFile; productRef = A1E0C0000000000000000401; };
+		A1E0C0000000000000000201 = {isa = PBXContainerItemProxy; containerPortal = A1E0C0000000000000000001; proxyType = 1; remoteGlobalIDString = A1E0C0000000000000000011; remoteInfo = StoreKitHost; };
+		A1E0C0000000000000000301 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = StoreKitHost.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1E0C0000000000000000302 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HostTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1E0C0000000000000000501 = {isa = PBXFileSystemSynchronizedRootGroup; path = Host; sourceTree = "<group>"; };
+		A1E0C0000000000000000502 = {isa = PBXFileSystemSynchronizedRootGroup; path = HostTests; sourceTree = "<group>"; };
+		A1E0C0000000000000000601 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A1E0C0000000000000000602 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (A1E0C0000000000000000101); runOnlyForDeploymentPostprocessing = 0; };
+		A1E0C0000000000000000701 = {isa = PBXGroup; children = (A1E0C0000000000000000501, A1E0C0000000000000000502, A1E0C0000000000000000703); sourceTree = "<group>"; };
+		A1E0C0000000000000000703 = {isa = PBXGroup; children = (A1E0C0000000000000000301, A1E0C0000000000000000302); name = Products; sourceTree = "<group>"; };
+		A1E0C0000000000000000011 /* StoreKitHost */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A1E0C0000000000000000902;
+			buildPhases = (A1E0C0000000000000000801, A1E0C0000000000000000601, A1E0C0000000000000000811);
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (A1E0C0000000000000000501);
+			name = StoreKitHost;
+			packageProductDependencies = ();
+			productName = StoreKitHost;
+			productReference = A1E0C0000000000000000301;
+			productType = "com.apple.product-type.application";
+		};
+		A1E0C0000000000000000012 /* HostTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A1E0C0000000000000000903;
+			buildPhases = (A1E0C0000000000000000802, A1E0C0000000000000000602, A1E0C0000000000000000812);
+			buildRules = ();
+			dependencies = (A1E0C0000000000000001001);
+			fileSystemSynchronizedGroups = (A1E0C0000000000000000502);
+			name = HostTests;
+			packageProductDependencies = (A1E0C0000000000000000401);
+			productName = HostTests;
+			productReference = A1E0C0000000000000000302;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		A1E0C0000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					A1E0C0000000000000000011 = {CreatedOnToolsVersion = 27.0; };
+					A1E0C0000000000000000012 = {CreatedOnToolsVersion = 27.0; TestTargetID = A1E0C0000000000000000011; };
+				};
+			};
+			buildConfigurationList = A1E0C0000000000000000901;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base);
+			mainGroup = A1E0C0000000000000000701;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (A1E0C0000000000000001101);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A1E0C0000000000000000703;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (A1E0C0000000000000000011, A1E0C0000000000000000012);
+		};
+		A1E0C0000000000000000811 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A1E0C0000000000000000812 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A1E0C0000000000000000801 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A1E0C0000000000000000802 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A1E0C0000000000000001001 = {isa = PBXTargetDependency; target = A1E0C0000000000000000011; targetProxy = A1E0C0000000000000000201; };
+		A1E0C0000000000000001201 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_IDENTITY = "-";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 1.0;
+			};
+			name = Debug;
+		};
+		A1E0C0000000000000001211 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
+				PRODUCT_BUNDLE_IDENTIFIER = com.noahdabney.hive.storekithost;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		A1E0C0000000000000001221 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/StoreKitHost.app/StoreKitHost";
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@loader_path/Frameworks");
+				PRODUCT_BUNDLE_IDENTIFIER = com.noahdabney.hive.storekithost.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		A1E0C0000000000000000901 = {isa = XCConfigurationList; buildConfigurations = (A1E0C0000000000000001201); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+		A1E0C0000000000000000902 = {isa = XCConfigurationList; buildConfigurations = (A1E0C0000000000000001211); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+		A1E0C0000000000000000903 = {isa = XCConfigurationList; buildConfigurations = (A1E0C0000000000000001221); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+		A1E0C0000000000000001101 = {isa = XCLocalSwiftPackageReference; relativePath = ..; };
+		A1E0C0000000000000000401 = {isa = XCSwiftPackageProductDependency; productName = HiveEntitlements; };
+	};
+	rootObject = A1E0C0000000000000000001;
+}
