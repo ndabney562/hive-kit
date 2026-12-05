@@ -40,6 +40,9 @@ struct StoreKitSessionTests {
     /// for StoreKit's confirmation sheet, which a unit test cannot press, so the session makes the purchase.
     @Test func purchaseUnlocksTheAddOn() async throws {
         store.start()
+        // Wait for the store to finish starting: on a cold simulator the first product load takes seconds, and a
+        // purchase made before the listener runs reaches the store only at its next refresh (seen 2026-12-05).
+        #expect(await eventually { !store.products.isEmpty })
         #expect(!store.has(.studio))
         try await session.buyProduct(identifier: "com.noahdabney.hive.studio.monthly")
         #expect(await eventually { store.has(.studio) })
@@ -84,7 +87,7 @@ struct StoreKitSessionTests {
 
     /// StoreKit applies session changes asynchronously: check `condition` every 0.1 s for up to 10 s.
     private func eventually(_ condition: () async -> Bool) async -> Bool {
-        for _ in 0..<100 {
+        for _ in 0..<200 {
             if await condition() { return true }
             try? await Task.sleep(for: .milliseconds(100))
         }

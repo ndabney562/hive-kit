@@ -36,7 +36,7 @@
 - **Model + timestamp:** Claude Opus 5.5, 2026-12-05
 
 <!-- hivemind:auto -->
-- **Last test result:** `cd ~/AI.Stuff/Apps/Hive.Kit && swift test --filter Studio 2>&1 | grep -E "error:|✘|Test run" | head -20` → result unknown (2026-12-01T08:39:11-0500)
-- **Last commit hash:** 8a6c61c
-- **Model + timestamp:** claude / 2026-12-01T08:39:11-0500
+- **Last test result:** `cd ~/AI.Stuff/_worktrees/hivekit-entitlements && swift build --build-tests 2>&1 | grep -E "error|warning: .*HiveEntitlem` → result unknown (2026-12-05T13:17:56-0500)
+- **Last commit hash:** f126de4
+- **Model + timestamp:** claude / 2026-12-05T16:08:04-0500
 <!-- /hivemind:auto -->
