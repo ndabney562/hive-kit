@@ -91,16 +91,16 @@ struct HiveFeedTests {
 
     @Test func missingFileIsNil() async throws {
         let stub = StubTransport { _ in json(["message": "Not Found"], status: 404) }
-        #expect(try await HiveFeedReader(client: client(stub)).read("hive-tempo", as: TempoSummary.self) == nil)
+        #expect(try await HiveFeedReader(client: client(stub), repo: "example/hivemind").read("hive-tempo", as: TempoSummary.self) == nil)
     }
 
     @Test func readsContentsAPIWithRef() async throws {
         let data = try fixture("hive-tempo")
         let stub = StubTransport { [self] _ in contents(data) }
-        let feed = try await HiveFeedReader(client: client(stub)).read("hive-tempo", as: TempoSummary.self)
+        let feed = try await HiveFeedReader(client: client(stub), repo: "example/hivemind").read("hive-tempo", as: TempoSummary.self)
         #expect(feed?.summary.done == 3)
         #expect(stub.requests[0].url?.absoluteString
-                == "https://api.github.com/repos/ndabney562/hivemind/contents/hive-tempo.json?ref=hive")
+                == "https://api.github.com/repos/example/hivemind/contents/hive-tempo.json?ref=hive")
         #expect(stub.requests[0].httpMethod == "GET")
     }
 

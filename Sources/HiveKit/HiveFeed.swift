@@ -1,7 +1,7 @@
 import Foundation
 
 /// The Hive feed (docs/hive-feed.md): each Hive app's status, one small JSON file per app on the `hive` branch of
-/// ndabney562/hivemind. Only the Mac writes it (`hivemind feed publish`); apps read it here.
+/// the owner's `hivemind` repo (`HiveConfig`). Only the Mac writes it (`hivemind feed publish`); apps read it here.
 public enum HiveFeed {
     public static let schema = 1
 
@@ -387,17 +387,30 @@ public struct HiveFeedReader: Sendable {
     public typealias Fetch = @Sendable (_ app: String) async throws -> Data?
     let fetch: Fetch
 
-    public init(client: GitHubClient, repo: String = "ndabney562/hivemind", branch: String = "hive") {
+    /// Reads `<config owner>/<feedRepo>` on `feedBranch`. With no owner set, the signed-in login is the owner
+    /// (`HiveConfigStore.resolve`, saved once), so no owner is ever hard-coded (Hive build 1, 2026-12-05).
+    public init(client: GitHubClient, store: HiveConfigStore = .standard) {
         self.fetch = { app in
-            guard let data = try await client.rest("/repos/\(repo)/contents/\(app).json?ref=\(branch)", missing: [404]) else {
-                return nil
-            }
-            let wrapped = try JSONDecoder().decode(Contents.self, from: data)
-            guard let file = Data(base64Encoded: wrapped.content, options: .ignoreUnknownCharacters) else {
-                throw FetchError.github(status: 200, message: "not base64")
-            }
-            return file
+            let config = await store.resolve(with: client)
+            guard let repo = config.feedRepoPath else { return nil }
+            return try await Self.contents(client: client, repo: repo, branch: config.feedBranch, app: app)
         }
+    }
+
+    /// Reads `repo` ("owner/name") on `branch`.
+    public init(client: GitHubClient, repo: String, branch: String = "hive") {
+        self.fetch = { app in try await Self.contents(client: client, repo: repo, branch: branch, app: app) }
+    }
+
+    static func contents(client: GitHubClient, repo: String, branch: String, app: String) async throws -> Data? {
+        guard let data = try await client.rest("/repos/\(repo)/contents/\(app).json?ref=\(branch)", missing: [404]) else {
+            return nil
+        }
+        let wrapped = try JSONDecoder().decode(Contents.self, from: data)
+        guard let file = Data(base64Encoded: wrapped.content, options: .ignoreUnknownCharacters) else {
+            throw FetchError.github(status: 200, message: "not base64")
+        }
+        return file
     }
 
     /// Any other source of the feed files, e.g. HiveMind's iPhone asking its Mac hub (it holds no GitHub token).

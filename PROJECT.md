@@ -4,13 +4,14 @@ The Hive apps' shared logic as a Swift package (Noah, 2026-11-07: one Hive frame
 
 - **Repo URL:** https://github.com/ndabney562/hive-kit (public)
 - **Branch:** main (feature branches and PRs)
-- **Test command:** `swift test && sh scripts/testflight.test.sh && sh scripts/asc_check.test.sh && sh scripts/asc_public_link.test.sh && python3 -I scripts/test_evidence.py` (from the repo root)
+- **Test command:** `swift test && sh scripts/owner-literals.sh && sh scripts/owner-literals.test.sh && sh scripts/testflight.test.sh && sh scripts/asc_check.test.sh && sh scripts/asc_public_link.test.sh && python3 -I scripts/test_evidence.py` (from the repo root)
 - **Stack:** Swift 6 package, Foundation only (Keychain code only where `Security` exists), macOS and Linux CI.
 
 ## Rules
 - No secrets, tokens or personal data: the repo is public. The GitHub App client ID is public by design.
 - Read-only GitHub: GET and GraphQL queries only.
 - UI belongs in hive-design, not here.
+- No owner literals (Hive build 1, 2026-12-05): the GitHub owner, repos and branches come from `HiveConfig` (settings, or the signed-in login), never a hard-coded name; `scripts/owner-literals.sh` fails on `ndabney562`, `/Users/` or `~/AI.Stuff` in `Sources`.
 
 ## Milestones
 - [x] Package with HTTP, GitHub client and sign-in (from HiveTempo's newer copy), shared TestFlight script; tests pass
