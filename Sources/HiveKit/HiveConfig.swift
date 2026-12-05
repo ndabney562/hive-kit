@@ -85,11 +85,17 @@ public struct HiveConfig: Codable, Equatable, Sendable {
 /// The app's saved `HiveConfig` (one `UserDefaults` key; pass an App Group suite to share it with a widget).
 public struct HiveConfigStore: @unchecked Sendable {
     public static let key = "hive-config"
+    /// Bumped by `forgetLogin()`: a `/user` reply that started before a sign-out is stale and never saved.
+    static let generationKey = "hive-config-generation"
     let store: JSONDefaultsStore<HiveConfig>
+    let defaults: UserDefaults
 
     public init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
         store = JSONDefaultsStore(key: Self.key, defaults: defaults)
     }
+
+    var generation: Int { defaults.integer(forKey: Self.generationKey) }
 
     public static var standard: HiveConfigStore { HiveConfigStore() }
 
@@ -100,16 +106,22 @@ public struct HiveConfigStore: @unchecked Sendable {
     /// one-time migration for installs from before Hive build 1). Signed out, offline or no login: unchanged.
     public func resolve(with client: GitHubClient) async -> HiveConfig {
         let config = load()
-        guard config.owner == nil, let login = try? await client.login() else { return config }
-        let adopted = config.adopting(login: login)
-        // Another call may have saved a typed owner meanwhile; never overwrite it.
-        guard load().owner == nil else { return load() }
+        let started = generation
+        guard config.owner == nil, let login = try? await client.login() else { return load() }
+        // A sign-out during the request makes the reply stale; another call may have saved an owner meanwhile.
+        let now = load()
+        guard generation == started, now.owner == nil else { return now }
+        let adopted = now.adopting(login: login)
         save(adopted)
         return adopted
     }
 
-    /// Drops an owner that came from the sign-in (call on sign-out, so the next sign-in starts clean).
-    public func forgetLogin() { save(load().forgettingLogin()) }
+    /// Drops an owner that came from the sign-in (call on sign-out, so the next sign-in starts clean). A login
+    /// lookup still in flight is discarded (Codex review, hive-kit PR 74).
+    public func forgetLogin() {
+        defaults.set(generation &+ 1, forKey: Self.generationKey)
+        save(load().forgettingLogin())
+    }
 }
 
 extension GitHubClient {

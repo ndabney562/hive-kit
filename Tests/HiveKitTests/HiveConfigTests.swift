@@ -101,4 +101,15 @@ struct HiveConfigTests {
         #expect(read == nil)
         #expect(!stub.requests.contains { $0.url!.path.contains("/contents/") })
     }
+
+    @Test func aSignOutDuringTheLookupIsNotUndone() async {
+        let feed = HiveFeedTests()
+        let store = freshStore()
+        let stub = StubTransport { _ in
+            store.forgetLogin()  // the user signs out while /user is in flight
+            return json(["login": "old-account"])
+        }
+        #expect(await store.resolve(with: feed.client(stub)).owner == nil)
+        #expect(store.load().owner == nil)
+    }
 }
