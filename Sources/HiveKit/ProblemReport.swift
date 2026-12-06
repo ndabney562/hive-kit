@@ -148,14 +148,15 @@ private final class ProblemStoreLockRegistry: @unchecked Sendable {
     private let registryLock = NSLock()
     private var folderLocks: [String: NSLock] = [:]
 
-    func lock(for folder: URL) -> NSLock {
+    func withLock<T>(for folder: URL, _ body: () throws -> T) rethrows -> T {
         let key = folder.standardizedFileURL.path
-        registryLock.lock()
-        defer { registryLock.unlock() }
-        if let existing = folderLocks[key] { return existing }
-        let created = NSLock()
-        folderLocks[key] = created
-        return created
+        let folderLock: NSLock = registryLock.withLock {
+            if let existing = folderLocks[key] { return existing }
+            let created = NSLock()
+            folderLocks[key] = created
+            return created
+        }
+        return try folderLock.withLock(body)
     }
 }
 
@@ -183,10 +184,9 @@ public struct HiveProblemReportStore: HiveProblemSink, Sendable {
     }
 
     public func load() -> [HiveProblemTask] {
-        let lock = ProblemStoreLockRegistry.shared.lock(for: folder)
-        lock.lock()
-        defer { lock.unlock() }
-        return fileStore.load(default: [])
+        ProblemStoreLockRegistry.shared.withLock(for: folder) {
+            fileStore.load(default: [])
+        }
     }
 
     public func submit(_ report: HiveProblemReport) async throws -> HiveProblemTask {
@@ -206,12 +206,11 @@ public struct HiveProblemReportStore: HiveProblemSink, Sendable {
         }
 
         let task = report.asTask(screenshotFilename: filename)
-        let lock = ProblemStoreLockRegistry.shared.lock(for: folder)
-        lock.lock()
-        defer { lock.unlock() }
-        var existing = fileStore.load(default: [])
-        existing.append(task)
-        try fileStore.save(existing)
+        try ProblemStoreLockRegistry.shared.withLock(for: folder) {
+            var existing = fileStore.load(default: [])
+            existing.append(task)
+            try fileStore.save(existing)
+        }
         return task
     }
 }
