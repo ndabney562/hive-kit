@@ -4,7 +4,7 @@ The Hive apps' shared logic as a Swift package (Noah, 2026-11-07: one Hive frame
 
 - **Repo URL:** https://github.com/ndabney562/hive-kit (public)
 - **Branch:** main (feature branches and PRs)
-- **Test command:** `swift test && sh scripts/owner-literals.sh && sh scripts/owner-literals.test.sh && sh scripts/testflight.test.sh && sh scripts/asc_check.test.sh && sh scripts/asc_public_link.test.sh && python3 -I scripts/test_evidence.py && (cd StoreKitHost && ~/agent-rules/scripts/heavy-guard --retry-quiet hive-kit-storekit -- xcodebuild -project StoreKitHost.xcodeproj -scheme StoreKitHost -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test)` (from the repo root; the last part runs the StoreKit tests hosted in a never-shipped app, which `SKTestSession` needs)
+- **Test command:** `swift test && sh scripts/owner-literals.sh && sh scripts/owner-literals.test.sh && sh scripts/check-kit-pins.test.sh && sh scripts/testflight.test.sh && sh scripts/asc_check.test.sh && sh scripts/asc_public_link.test.sh && python3 -I scripts/test_evidence.py && (cd StoreKitHost && ~/agent-rules/scripts/heavy-guard --retry-quiet hive-kit-storekit -- xcodebuild -project StoreKitHost.xcodeproj -scheme StoreKitHost -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test)` (from the repo root; the last part runs the StoreKit tests hosted in a never-shipped app, which `SKTestSession` needs)
 - **Stack:** Swift 6 package, Foundation only (Keychain code only where `Security` exists; `HiveEntitlements` uses StoreKit and SwiftUI only where they exist), macOS and Linux CI.
 
 ## Rules
