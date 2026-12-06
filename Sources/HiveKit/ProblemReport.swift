@@ -55,10 +55,13 @@ public struct HiveProblemReport: Codable, Equatable, Sendable, Identifiable {
             detailLines.append("Screenshot: \(screenshotFilename)")
         }
 
-        let slug = Self.slugify("fix-\(appLabel)-\(summary.isEmpty ? id.uuidString.prefix(8) : Substring(summary))")
+        let unique = String(id.uuidString.prefix(8)).lowercased()
+        let prefix = summary.isEmpty ? "fix-\(appLabel)" : "fix-\(appLabel)-\(summary)"
+        let slug = Self.slugify(prefix)
         let day = Self.dayString(createdAt, calendar: calendar)
-        let maxSlug = max(1, 120 - day.count - 1)
-        let taskID = "\(String(slug.prefix(maxSlug)))-\(day)"
+        let suffix = "-\(unique)-\(day)"
+        let maxSlug = max(1, 120 - suffix.count)
+        let taskID = "\(String(slug.prefix(maxSlug)))\(suffix)"
 
         return HiveProblemTask(
             id: taskID,
@@ -139,6 +142,23 @@ public protocol HiveProblemSink: Sendable {
     func submit(_ report: HiveProblemReport) async throws -> HiveProblemTask
 }
 
+/// Serializes read-modify-write access per standardized folder path across `HiveProblemReportStore` instances.
+private final class ProblemStoreLockRegistry: @unchecked Sendable {
+    static let shared = ProblemStoreLockRegistry()
+    private let registryLock = NSLock()
+    private var folderLocks: [String: NSLock] = [:]
+
+    func lock(for folder: URL) -> NSLock {
+        let key = folder.standardizedFileURL.path
+        registryLock.lock()
+        defer { registryLock.unlock() }
+        if let existing = folderLocks[key] { return existing }
+        let created = NSLock()
+        folderLocks[key] = created
+        return created
+    }
+}
+
 /// Persists submitted problem reports via `JSONFileStore` (`problem-reports.json`) and optional screenshots in
 /// `problem-screenshots/` inside `folder`.
 public struct HiveProblemReportStore: HiveProblemSink, Sendable {
@@ -163,7 +183,10 @@ public struct HiveProblemReportStore: HiveProblemSink, Sendable {
     }
 
     public func load() -> [HiveProblemTask] {
-        fileStore.load(default: [])
+        let lock = ProblemStoreLockRegistry.shared.lock(for: folder)
+        lock.lock()
+        defer { lock.unlock() }
+        return fileStore.load(default: [])
     }
 
     public func submit(_ report: HiveProblemReport) async throws -> HiveProblemTask {
@@ -183,7 +206,10 @@ public struct HiveProblemReportStore: HiveProblemSink, Sendable {
         }
 
         let task = report.asTask(screenshotFilename: filename)
-        var existing = load()
+        let lock = ProblemStoreLockRegistry.shared.lock(for: folder)
+        lock.lock()
+        defer { lock.unlock() }
+        var existing = fileStore.load(default: [])
         existing.append(task)
         try fileStore.save(existing)
         return task

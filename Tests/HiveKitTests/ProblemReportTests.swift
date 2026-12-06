@@ -125,4 +125,37 @@ struct ProblemReportTests {
             _ = try await sink.submit(HiveProblemReport(app: "HiveScore", version: "1.0", note: "Broken"))
         }
     }
+
+    @Test func identicalNotesProduceDistinctTaskIDs() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "UTC")!
+        let date = Date(timeIntervalSince1970: 1_796_515_200)
+        let r1 = HiveProblemReport(app: "HiveScore", version: "1.0", note: "Same title", createdAt: date)
+        let r2 = HiveProblemReport(app: "HiveScore", version: "1.0", note: "Same title", createdAt: date)
+        let t1 = r1.asTask(calendar: cal)
+        let t2 = r2.asTask(calendar: cal)
+        #expect(t1.id != t2.id)
+        #expect(HiveLink.isID(t1.id))
+        #expect(HiveLink.isID(t2.id))
+    }
+
+    @Test func concurrentSubmissionsAcrossStoreInstancesDoNotLoseReports() async throws {
+        let dir = try tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let total = 20
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            for i in 0..<total {
+                group.addTask {
+                    let store = HiveProblemReportStore(folder: dir)
+                    _ = try await store.submit(HiveProblemReport(app: "HiveScore", version: "1.0", note: "Issue \(i)"))
+                }
+            }
+            try await group.waitForAll()
+        }
+
+        let loaded = HiveProblemReportStore(folder: dir).load()
+        #expect(loaded.count == total)
+        #expect(Set(loaded.map(\.id)).count == total)
+    }
 }
