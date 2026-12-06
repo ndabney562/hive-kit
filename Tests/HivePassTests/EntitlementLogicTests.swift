@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import HiveEntitlements
+@testable import HivePass
 
 struct EntitlementLogicTests {
     let privacy = URL(string: "https://example.com/privacy")!

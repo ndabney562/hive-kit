@@ -5,6 +5,6 @@ import SwiftUI
 @main
 struct StoreKitHostApp: App {
     var body: some Scene {
-        WindowGroup { Text("HiveEntitlements StoreKit test host") }
+        WindowGroup { Text("HivePass StoreKit test host") }
     }
 }

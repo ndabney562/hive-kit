@@ -2,7 +2,7 @@ import Foundation
 import StoreKit
 import StoreKitTest
 import Testing
-import HiveEntitlements
+import HivePass
 
 /// Purchase, restore, expiry and refund against the package's `Hive.storekit` file (StoreKit Testing, no App Store
 /// account). Runs hosted in `StoreKitHost.app` on the simulator (see docs/entitlements.md). Serialized: one session at a time.
@@ -15,7 +15,7 @@ struct StoreKitSessionTests {
     static let session: SKTestSession = {
         // The simulator reads the Mac's files, so the test uses the package's one copy of the file.
         let url = URL(filePath: #filePath).deletingLastPathComponent()
-            .appending(path: "../../Tests/HiveEntitlementsTests/Hive.storekit").standardized
+            .appending(path: "../../Tests/HivePassTests/Hive.storekit").standardized
         let session = try! SKTestSession(contentsOf: url)
         session.disableDialogs = true
         return session
@@ -26,7 +26,7 @@ struct StoreKitSessionTests {
     init() {
         Self.session.clearTransactions()
         store = SubscriptionStore(config: .proposedHive(privacyURL: URL(string: "https://example.com/privacy")!),
-                                  defaults: UserDefaults(suiteName: "HiveEntitlementsTests-\(UUID())")!)
+                                  defaults: UserDefaults(suiteName: "HivePassTests-\(UUID())")!)
     }
 
     @Test func loadsEveryConfiguredProductInConfigOrder() async {
@@ -58,7 +58,7 @@ struct StoreKitSessionTests {
     @Test func restoreBringsBackAnEarlierPurchase() async throws {
         try await session.buyProduct(identifier: "com.noahdabney.hive.beat.monthly")
         // A fresh store (new install, new device) starts locked until it reads the account's transactions.
-        let fresh = SubscriptionStore(config: store.config, defaults: UserDefaults(suiteName: "HiveEntitlementsTests-\(UUID())")!)
+        let fresh = SubscriptionStore(config: store.config, defaults: UserDefaults(suiteName: "HivePassTests-\(UUID())")!)
         #expect(!fresh.has(.beat))
         await fresh.restore()
         #expect(fresh.has(.beat))

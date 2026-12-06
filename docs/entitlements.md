@@ -1,35 +1,35 @@
-# HiveEntitlements: paid add-ons
+# HivePass: paid add-ons
 
 Build 2 of the Hive build plan (2026-12-05, `System/Research/2026-12-05/hive-audit/PLAN.md`). Free core: HiveMind AI, HiveScore, HiveGrind, HiveWorld. Paid add-ons: HiveBeat, HiveStudio, HiveRounds, sold one by one and as bundles. Ported from DueCheck's `PaywallKit` (one "Pro" flag) to one entitlement per add-on.
 
 ## Pieces
 | Piece | Where | What |
 |---|---|---|
-| `Entitlement` | hive-kit `HiveEntitlements` | `beat`, `studio`, `rounds`; bundle tiers `creator`, `pro` |
+| `Entitlement` | hive-kit `HivePass` | `beat`, `studio`, `rounds`; bundle tiers `creator`, `pro` |
 | `EntitlementConfig` | hive-kit | product ID → what it unlocks, terms and privacy links, Family Sharing on/off; JSON-loadable; `problems()` |
 | `EntitlementLogic` | hive-kit | pure: live transactions → `Entitlements` (tested on Linux too) |
 | `SubscriptionStore` | hive-kit (Apple only) | StoreKit 2: products, current entitlements, purchase, restore, `Transaction.updates`; Billing Grace Period keeps access; a timer re-reads at the next expiry (an expiry makes no transaction) |
-| `\.entitlements`, `.hiveEntitlements(store)` | hive-kit (Apple only) | the SwiftUI environment: `entitlements.has(.studio)`; re-reads when the app comes to the front |
+| `\.entitlements`, `.hivePass(store)` | hive-kit (Apple only) | the SwiftUI environment: `entitlements.has(.studio)`; re-reads when the app comes to the front |
 | `HiveLockedCard`, `HivePaywallSheet`, `HiveGate` | hive-design | the locked card and the paywall sheet (UI lives in hive-design) |
 
 ## Use in an app
 ```swift
-import HiveEntitlements
+import HivePass
 
 @main struct App: SwiftUI.App {
     @State private var store = SubscriptionStore(config: try! .load(from: Bundle.main.url(forResource: "entitlements", withExtension: "json")!))
     var body: some Scene {
-        WindowGroup { RootView().hiveEntitlements(store).task { store.start() } }
+        WindowGroup { RootView().hivePass(store).task { store.start() } }
     }
 }
 
 // Any screen (hive-design):
 HiveGate(.studio, pitch: "Per-post numbers and SEO for your channels") { StudioView() }
 ```
-Debug screenshots: launch argument `-HiveEntitlementsForce studio,beat` (or `all`); Debug builds only.
+Debug screenshots: launch argument `-HivePassForce studio,beat` (or `all`); Debug builds only.
 
 ## Proposed products (not created; App Store Connect is Noah's call)
-`EntitlementConfig.proposedHive(prefix:privacyURL:)`; the local test file `Tests/HiveEntitlementsTests/Hive.storekit` mirrors it (a test keeps them equal). Prices in the test file are placeholders.
+`EntitlementConfig.proposedHive(prefix:privacyURL:)`; the local test file `Tests/HivePassTests/Hive.storekit` mirrors it (a test keeps them equal). Prices in the test file are placeholders.
 
 | Product ID | Unlocks | Group |
 |---|---|---|
