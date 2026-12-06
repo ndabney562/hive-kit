@@ -20,18 +20,22 @@ The repo is public: no token, client secret or account id goes into code, tests 
 
 ## Getting the tokens onto the iPhone (one time)
 
-The Mac's items were written by `/usr/bin/security`, so another app reading them gets a Keychain prompt per item.
-Plan: `hivemind studio send-to-phone` (Mac) copies every Studio item into ONE item, `phone-bundle`, as JSON; the
-HiveGrind Mac app reads that one item (one "Allow" prompt, Noah at the Mac), writes each entry as a synced item in
-the shared access group, and the Mac command deletes `phone-bundle`. No file, no clipboard, nothing in a log. From
-then on the iPhone has every account, with no Mac running.
+Built 2026-12-05. The 12-01 plan (the Mac app reads one login-keychain item) cannot work: a sandboxed Mac
+Catalyst app only sees the data protection keychain (probe: errSecItemNotFound). So `hivemind studio send-to-phone`
+(Mac, Terminal only) writes the accounts and the credential items the phone uses as one owner-only (0600) JSON file,
+`studio-handover.json`, in the real ~/Library/Application Support/HiveTempo, the one folder the sandboxed app may
+use, and opens the HiveMind AI Mac app. The app (`StudioHandOver` in HiveStudioKit) writes each entry as a synced
+item in the shared access group, deletes the file and writes `studio-handover-done.json`; the command waits up to
+180 s, then deletes the file either way (the background loop deletes a leftover after 5 minutes). No Keychain prompt,
+no clipboard, nothing in a log. From then on the iPhone has every account, with no Mac running.
 
 ## TikTok and Pinterest rotate refresh tokens
 
 TikTok issues a new refresh token at each refresh and the old one stops working (`connections.py`). Two refreshers
 (Mac launchd job and iPhone) would lock each other out. Rule: after `send-to-phone`, the synced item is the one
-current token; the iPhone owns TikTok and Pinterest refreshes and writes each new token back to it. The Mac's
-TikTok and Pinterest reads switch off until a Mac reader can use the synced item (follow-up, owner: this task).
+current token; the iPhone owns TikTok and Pinterest refreshes and writes each new token back to it. From the first
+send the Mac refuses TikTok and Pinterest refreshes (flag `phone-owns-rotating`), and the import never overwrites a
+rotating token the phone already holds.
 YouTube (Google refresh tokens don't rotate) and Meta (Page tokens don't expire) are safe on both.
 
 ## SEO numbers
