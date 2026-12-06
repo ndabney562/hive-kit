@@ -57,4 +57,17 @@ if sh "$here/check-kit-pins.sh" "$tmp/AppA/Package.swift" "$tmp/AppB/Package.swi
   exit 1
 fi
 
+# Verify no-argument default scan across sibling Hive* directories.
+mkdir -p "$tmp/Hive.Kit/scripts" "$tmp/HiveApp1" "$tmp/HiveApp2"
+cp "$here/check-kit-pins.sh" "$tmp/Hive.Kit/scripts/"
+cp "$tmp/AppA/Package.swift" "$tmp/HiveApp1/Package.swift"
+cp "$tmp/AppA/Package.swift" "$tmp/HiveApp2/Package.swift"
+sh "$tmp/Hive.Kit/scripts/check-kit-pins.sh" >/dev/null
+
+cp "$tmp/AppB/Package.swift" "$tmp/HiveApp2/Package.swift"
+if sh "$tmp/Hive.Kit/scripts/check-kit-pins.sh" >/dev/null 2>&1; then
+  echo "FAIL: no-arg default scan did not catch mismatched sibling pins"
+  exit 1
+fi
+
 echo "check-kit-pins.test.sh: ok"

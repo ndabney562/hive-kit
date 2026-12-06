@@ -3,7 +3,8 @@
 # Usage: check-kit-pins.sh [<Package.swift or dir>...]
 # With no arguments, scans sibling ../Hive* directories (skipping build/worktree folders).
 set -eu
-exec python3 -I - "$@" <<'PY'
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+exec python3 -I - "$script_dir" "$@" <<'PY'
 import os
 import re
 import sys
@@ -26,7 +27,7 @@ def find_packages(args):
                 out.append(a)
         return sorted(set(out))
 
-    here = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+    here = os.path.abspath(os.path.join(script_dir, ".."))
     parent = os.path.dirname(here)
     out = []
     if not os.path.isdir(parent):
@@ -54,8 +55,9 @@ def extract_pin(path):
     return None
 
 
+script_dir = sys.argv[1]
 pins = []
-for pkg in find_packages(sys.argv[1:]):
+for pkg in find_packages(sys.argv[2:]):
     ver = extract_pin(pkg)
     if ver is not None:
         pins.append((pkg, ver))
