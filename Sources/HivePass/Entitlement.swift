@@ -185,7 +185,7 @@ public enum EntitlementLogic {
             .compactMap(\.accessEndDate).min()
     }
 
-    /// Debug override for screenshots and UI tests: launch argument `-HiveEntitlementsForce "studio,beat"`
+    /// Debug override for screenshots and UI tests: launch argument `-HivePassForce "studio,beat"`
     /// (or `all`). Unknown names are ignored.
     public static func forced(_ value: String?) -> Set<Entitlement> {
         guard let value, !value.isEmpty else { return [] }

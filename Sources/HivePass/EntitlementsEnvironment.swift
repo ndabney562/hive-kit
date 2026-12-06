@@ -9,13 +9,13 @@ public extension EnvironmentValues {
 
 public extension View {
     /// Puts the store's entitlements and the store itself (for the paywall sheet) into the environment, and re-reads
-    /// entitlements each time the app comes to the front. Apply once at the app root: `.hiveEntitlements(store)`.
-    func hiveEntitlements(_ store: SubscriptionStore) -> some View {
-        modifier(HiveEntitlementsModifier(store: store))
+    /// entitlements each time the app comes to the front. Apply once at the app root: `.hivePass(store)`.
+    func hivePass(_ store: SubscriptionStore) -> some View {
+        modifier(HivePassModifier(store: store))
     }
 }
 
-private struct HiveEntitlementsModifier: ViewModifier {
+private struct HivePassModifier: ViewModifier {
     let store: SubscriptionStore
     @Environment(\.scenePhase) private var scenePhase
 

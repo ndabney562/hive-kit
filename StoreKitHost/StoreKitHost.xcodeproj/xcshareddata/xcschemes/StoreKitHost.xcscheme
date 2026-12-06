@@ -21,7 +21,7 @@
          <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "A1E0C0000000000000000011" BuildableName = "StoreKitHost.app" BlueprintName = "StoreKitHost" ReferencedContainer = "container:StoreKitHost.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
-      <StoreKitConfigurationFileReference identifier = "../../Tests/HiveEntitlementsTests/Hive.storekit">
+      <StoreKitConfigurationFileReference identifier = "../../Tests/HivePassTests/Hive.storekit">
       </StoreKitConfigurationFileReference>
    </LaunchAction>
 </Scheme>

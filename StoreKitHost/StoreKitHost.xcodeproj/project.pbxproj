@@ -120,7 +120,7 @@
 		A1E0C0000000000000000902 = {isa = XCConfigurationList; buildConfigurations = (A1E0C0000000000000001211); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
 		A1E0C0000000000000000903 = {isa = XCConfigurationList; buildConfigurations = (A1E0C0000000000000001221); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
 		A1E0C0000000000000001101 = {isa = XCLocalSwiftPackageReference; relativePath = ..; };
-		A1E0C0000000000000000401 = {isa = XCSwiftPackageProductDependency; productName = HiveEntitlements; };
+		A1E0C0000000000000000401 = {isa = XCSwiftPackageProductDependency; productName = HivePass; };
 	};
 	rootObject = A1E0C0000000000000000001;
 }

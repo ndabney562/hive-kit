@@ -15,7 +15,7 @@ public final class SubscriptionStore {
     public private(set) var entitlements: Entitlements
     public private(set) var lastError: String?
 
-    /// Debug-only override (launch argument `-HiveEntitlementsForce "studio,beat"` or `all`).
+    /// Debug-only override (launch argument `-HivePassForce "studio,beat"` or `all`).
     private let forced: Set<Entitlement>
     @ObservationIgnored private var updatesTask: Task<Void, Never>?
     /// Wakes the store when the next live subscription runs out (see `EntitlementLogic.nextChange`).
@@ -27,7 +27,7 @@ public final class SubscriptionStore {
         self.config = config
         self.now = now
         #if DEBUG
-        forced = EntitlementLogic.forced(defaults.string(forKey: "HiveEntitlementsForce"))
+        forced = EntitlementLogic.forced(defaults.string(forKey: "HivePassForce"))
         #else
         forced = []
         #endif
