@@ -8,7 +8,8 @@ Usage: python3 -I asc_check.py <app repo dir> [--no-register]
   API key from Config/Signing.xcconfig next to it
   (ASC_KEY_ID, ASC_ISSUER_ID; key file ~/.appstoreconnect/private_keys/AuthKey_<id>.p8).
   A missing bundle ID is registered (what Xcode would do); --no-register only reports it. It also checks for an
-  internal TestFlight group with a tester (read only): without one, builds never reach Noah (2026-11-13).
+  internal TestFlight group with a tester: without one, builds never reach Noah (2026-11-13), so a missing group "Me"
+  (all builds) is created and the team's existing tester added (not with --no-register).
 Exit: 0 ready, 1 not ready (the browser steps are printed), 2 no API key or bundle ID to check with.
 Stdlib only; the token is made with openssl and kept in memory. Tests: HIVE_ASC_FAKE=<json file> answers requests
 from {"GET <path>": [status, body], ...} instead of Apple, and logs POST bodies to HIVE_ASC_FAKE_LOG.
@@ -108,6 +109,45 @@ def name_of(repo):
     return os.path.basename(projects[0])[:-len(".xcodeproj")] if projects else os.path.basename(repo)
 
 
+def team_tester(c):
+    """The tester already in the team's internal groups (the one in most of them); no email is stored here."""
+    status, data = c.call("GET", "/v1/betaGroups?filter[isInternalGroup]=true&include=betaTesters"
+                                 "&fields[betaGroups]=name,betaTesters&limit=200")
+    if status != 200:
+        return ""
+    counts = {}
+    for g in data.get("data", []):
+        for t in g.get("relationships", {}).get("betaTesters", {}).get("data", []):
+            counts[t["id"]] = counts.get(t["id"], 0) + 1
+    return max(counts, key=counts.get) if counts else ""
+
+
+def ensure_me_group(c, name, app_id, groups):
+    """No internal group with a tester: make the group "Me" (all builds) when the app has no internal group, and add
+    the team's existing tester (read from another app's group). Does nothing when an internal group exists with
+    no tester except add the tester. Returns True when the app is ready afterwards (2026-12-08)."""
+    tester = team_tester(c)
+    if not tester:
+        return False
+    gid = groups[0]["id"] if groups else ""
+    if not gid:
+        status, data = c.call("POST", "/v1/betaGroups", {"data": {"type": "betaGroups", "attributes": {
+            "name": "Me", "isInternalGroup": True, "hasAccessToAllBuilds": True, "publicLinkEnabled": False},
+            "relationships": {"app": {"data": {"type": "apps", "id": app_id}}}}})
+        if status != 201:
+            print(f"asc_check: {name}: making the internal group Me failed ({status}): {data}", file=sys.stderr)
+            return False
+        gid = data["data"]["id"]
+        print(f"Made the internal TestFlight group Me for {name}.")
+    status, data = c.call("POST", f"/v1/betaGroups/{gid}/relationships/betaTesters",
+                          {"data": [{"type": "betaTesters", "id": tester}]})
+    if status not in (200, 204):
+        print(f"asc_check: {name}: adding the tester to the group failed ({status}): {data}", file=sys.stderr)
+        return False
+    print(f"READY {name}: internal TestFlight group with a tester is set up.")
+    return True
+
+
 def main(argv):
     if not argv or argv[0].startswith("-"):
         print(__doc__.strip().splitlines()[3], file=sys.stderr)
@@ -159,7 +199,10 @@ def main(argv):
     if status != 200:
         print(f"asc_check: {name}: Apple answered {status} for the TestFlight groups: {data}", file=sys.stderr)
         return 1
-    if not any(g.get("relationships", {}).get("betaTesters", {}).get("data") for g in data.get("data", [])):
+    groups = data.get("data", [])
+    if not any(g.get("relationships", {}).get("betaTesters", {}).get("data") for g in groups):
+        if register and ensure_me_group(c, name, apps[0]["id"], groups):
+            return 0
         print(f"NOT READY {name}: no internal TestFlight group with a tester, so builds never reach Noah's iPhone. "
               f"Claude makes it in the signed-in built-in browser (Noah's yes first; about 2 min):\n"
               f"  1. appstoreconnect.apple.com > Apps > {name} > TestFlight > Internal Testing +\n"

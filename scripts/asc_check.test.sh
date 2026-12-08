@@ -34,6 +34,29 @@ out=$(HIVE_ASC_FAKE="$t/nogroup.json" check "$t/app") && fail "no tester group s
 echo "$out" | grep -q "NOT READY Shop: no internal TestFlight group with a tester" || fail "tester group message: $out"
 echo "$out" | grep -q "Internal Testing" || fail "tester group steps: $out"
 [ -f "$t/post.log" ] && fail "the tester group check must only read"
+# Missing group: made as "Me" with all builds, tester read from another app's group. Group without tester: only the tester added.
+TG='"GET /v1/betaGroups?filter[isInternalGroup]=true&include=betaTesters&fields[betaGroups]=name,betaTesters&limit=200"'
+EMPTY='"GET /v1/betaGroups?filter[app]=A1&filter[isInternalGroup]=true&include=betaTesters&fields[betaGroups]=name,betaTesters&limit=50"'
+BASE=$(printf '%s: [200, {"data": [{"attributes": {"identifier": "com.x.shop"}}]}], %s: [200, {"data": [{"id": "A1", "attributes": {"bundleId": "com.x.shop"}}]}]' "$B" "$A")
+OTHER='{"id": "G9", "relationships": {"betaTesters": {"data": [{"id": "T7"}, {"id": "T8"}]}}}, {"id": "G8", "relationships": {"betaTesters": {"data": [{"id": "T7"}]}}}'
+printf '{%s, %s: [200, {"data": []}], %s: [200, {"data": [%s]}], "POST /v1/betaGroups": [201, {"data": {"id": "GN"}}], "POST /v1/betaGroups/GN/relationships/betaTesters": [204, {}]}' "$BASE" "$EMPTY" "$TG" "$OTHER" > "$t/mkgroup.json"
+out=$(HIVE_ASC_FAKE="$t/mkgroup.json" check "$t/app") || fail "missing group should be made: $out"
+echo "$out" | grep -q "Made the internal TestFlight group Me" || fail "make message: $out"
+echo "$out" | grep -q "READY Shop" || fail "ready after make: $out"
+grep -q '"name": "Me", "isInternalGroup": true, "hasAccessToAllBuilds": true' "$t/post.log" || fail "group body: $(cat "$t/post.log")"
+grep -q '"relationships": {"app": {"data": {"type": "apps", "id": "A1"}}}' "$t/post.log" || fail "group app link"
+grep -q '"id": "T7"' "$t/post.log" || fail "most common tester T7 added: $(cat "$t/post.log")"
+grep -q 'T8' "$t/post.log" && fail "only the most common tester is added"
+rm "$t/post.log"
+printf '{%s, %s: [200, {"data": [{"id": "G1", "relationships": {"betaTesters": {"data": []}}}]}], %s: [200, {"data": [%s]}], "POST /v1/betaGroups/G1/relationships/betaTesters": [204, {}]}' "$BASE" "$EMPTY" "$TG" "$OTHER" > "$t/addtester.json"
+out=$(HIVE_ASC_FAKE="$t/addtester.json" check "$t/app") || fail "empty group should get the tester: $out"
+grep -q '"path": "/v1/betaGroups"' "$t/post.log" && fail "an existing internal group must not be duplicated"
+grep -q 'G1/relationships/betaTesters' "$t/post.log" || fail "tester added to G1"
+rm "$t/post.log"
+# --no-register never creates a group.
+out=$(HIVE_ASC_FAKE="$t/mkgroup.json" check "$t/app" --no-register) && fail "--no-register must not make the group"
+echo "$out" | grep -q "NOT READY Shop: no internal TestFlight group" || fail "no-register group message: $out"
+[ -f "$t/post.log" ] && fail "--no-register must not create a group"
 out=$(HIVE_ASC_FAKE="$t/new.json" check "$t/app" --no-register) && fail "--no-register should fail"
 echo "$out" | grep -q "is not registered" || fail "--no-register message: $out"
 [ -f "$t/post.log" ] && fail "--no-register must not register"
