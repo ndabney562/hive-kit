@@ -109,16 +109,23 @@ def name_of(repo):
     return os.path.basename(projects[0])[:-len(".xcodeproj")] if projects else os.path.basename(repo)
 
 
-def team_tester(c):
-    """The tester already in the team's internal groups (the one in most of them); no email is stored here."""
-    status, data = c.call("GET", "/v1/betaGroups?filter[isInternalGroup]=true&include=betaTesters"
-                                 "&fields[betaGroups]=name,betaTesters&limit=200")
+def team_tester(c, skip_app):
+    """The tester already in the team's other apps' internal groups (the one in most of them); no email is stored
+    here. Apple's betaGroups list needs an app filter, so the apps are listed first."""
+    status, data = c.call("GET", "/v1/apps?fields[apps]=bundleId&limit=200")
     if status != 200:
         return ""
     counts = {}
-    for g in data.get("data", []):
-        for t in g.get("relationships", {}).get("betaTesters", {}).get("data", []):
-            counts[t["id"]] = counts.get(t["id"], 0) + 1
+    for app in data.get("data", []):
+        if app["id"] == skip_app:
+            continue
+        status, groups = c.call("GET", f"/v1/betaGroups?filter[app]={app['id']}&filter[isInternalGroup]=true"
+                                       f"&include=betaTesters&fields[betaGroups]=name,betaTesters&limit=50")
+        if status != 200:
+            continue
+        for g in groups.get("data", []):
+            for t in g.get("relationships", {}).get("betaTesters", {}).get("data", []):
+                counts[t["id"]] = counts.get(t["id"], 0) + 1
     return max(counts, key=counts.get) if counts else ""
 
 
@@ -126,7 +133,7 @@ def ensure_me_group(c, name, app_id, groups):
     """No internal group with a tester: make the group "Me" (all builds) when the app has no internal group, and add
     the team's existing tester (read from another app's group). Does nothing when an internal group exists with
     no tester except add the tester. Returns True when the app is ready afterwards (2026-12-08)."""
-    tester = team_tester(c)
+    tester = team_tester(c, app_id)
     if not tester:
         return False
     gid = groups[0]["id"] if groups else ""
