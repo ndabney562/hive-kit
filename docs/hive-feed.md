@@ -85,7 +85,7 @@ hive-kit; an app adds its own, e.g. HiveScore's `iphone`). Problems read as sent
 (`summary.income.month: missing`, `summary.done: not a number`, `schema is 2, readers know 1`). Before changing a
 feed's fields, run the new file through the readers:
 
-    swift run --package-path ~/AI.Stuff/hive-kit hive-feed-check <app> <file.json>   # exit 0 passes, 1 problems
+    swift run --package-path ~/AI.Stuff/Apps/Hive.Kit hive-feed-check <app> <file.json>   # exit 0 passes, 1 problems
 
 Every example in `docs/hive-feed/` passes in hive-kit's tests, and HiveScore checks the live files on every refresh and
 lists any that fail in its "Hive feed problems" card. A missing or unreachable file is not a contract break.

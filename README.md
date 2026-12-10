@@ -21,7 +21,7 @@ The Hive apps' shared logic as one Swift package (Noah, 2026-11-07: "these proje
 2. TestFlight: copy `scripts/ExportOptions.plist` to the app's `Config/`, and make the app's `scripts/testflight.sh`:
    ```sh
    #!/bin/sh
-   exec sh "${HIVE_KIT:-$HOME/AI.Stuff/hive-kit}/scripts/testflight.sh" "$(cd "$(dirname "$0")/.." && pwd)" HiveRounds HiveRounds "$@"
+   exec sh "${HIVE_KIT:-$HOME/AI.Stuff/Apps/Hive.Kit}/scripts/testflight.sh" "$(cd "$(dirname "$0")/.." && pwd)" HiveRounds HiveRounds "$@"
    ```
 
 3. "How to use" guide (`Guide.swift`): ship `Guide.json` (`{"cards": [{"id", "title", "steps", "screen", "changed", "welcome"?}]}`) in the app target; hive-design 1.7.0 draws it. In the app's Kit tests, list the screens and run the shared check:

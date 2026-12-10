@@ -99,7 +99,7 @@ if [ "$dry" -eq 0 ]; then
   echo "Uploaded $name build $build. $evidence_line"
   # Publish the release to the Hive feed (`releases`) when hivemind is here; HIVE_HIVEMIND overrides, HIVE_NO_FEED=1 skips.
   hm=${HIVE_HIVEMIND:-$(command -v hivemind || true)}
-  [ -z "$hm" ] && [ -x "$HOME/AI.Stuff/HiveMind/hivemind" ] && hm=$HOME/AI.Stuff/HiveMind/hivemind
+  [ -z "$hm" ] && [ -x "$HOME/AI.Stuff/Apps/HiveMind/hivemind" ] && hm=$HOME/AI.Stuff/Apps/HiveMind/hivemind
   ev_json="$here/release-evidence/$build/evidence.json"
   # Only an uploaded build may be the next one's baseline (evidence.py previous_release).
   [ -f "$ev_json" ] && { python3 -I "$evidence_py" --uploaded "$ev_json" || echo "testflight.sh: couldn't mark build $build uploaded in $ev_json." >&2; }
