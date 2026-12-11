@@ -14,8 +14,6 @@
 
 <br/>
 
-<br/>
-
 The visual layer lives in [hive-design](https://github.com/ndabney562/hive-design); everything else a second Hive app needs lives here.
 
 ## Capabilities
@@ -71,16 +69,10 @@ flowchart LR
 
 ## Connected Projects
 
-<table width="100%">
-  <tr>
-    <td width="50%" valign="top"><b>HiveDesign</b><br/><sub>Shared SwiftUI design tokens, icons & menu shell</sub><br/><a href="https://github.com/ndabney562/hive-design">Repository</a></td>
-    <td width="50%" valign="top"><b>HiveMind AI (HiveTempo)</b><br/><sub>Landing page & docs for HiveMind AI (HiveTempo)</sub><br/><a href="https://ndabney562.github.io/hivetempo-site/"><b>Live</b></a> · <a href="https://github.com/ndabney562/hivetempo-site">Repository</a></td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><b>HiveMind (Phone App)</b><br/><sub>Phone-first PWA & Shortcuts AI router</sub><br/><a href="https://ndabney562.github.io/hivemind-app/"><b>Live</b></a> · <a href="https://github.com/ndabney562/hivemind-app">Repository</a></td>
-    <td width="50%" valign="top"><b>HiveMind Studio</b><br/><sub>Public home for HiveMind Studio publishing</sub><br/><a href="https://ndabney562.github.io/hivemind-studio/"><b>Live</b></a> · <a href="https://github.com/ndabney562/hivemind-studio">Repository</a></td>
-  </tr>
-</table>
+- **HiveDesign** — Shared SwiftUI design tokens, icons & menu shell · [Repository](https://github.com/ndabney562/hive-design)
+- **HiveMind AI (HiveTempo)** — Landing page & docs for HiveMind AI (HiveTempo) · [**Live**](https://ndabney562.github.io/hivetempo-site/) · [Repository](https://github.com/ndabney562/hivetempo-site)
+- **HiveMind (Phone App)** — Phone-first PWA & Shortcuts AI router · [**Live**](https://ndabney562.github.io/hivemind-app/) · [Repository](https://github.com/ndabney562/hivemind-app)
+- **HiveMind Studio** — Public home for HiveMind Studio publishing · [**Live**](https://ndabney562.github.io/hivemind-studio/) · [Repository](https://github.com/ndabney562/hivemind-studio)
 
 <br/>
 
