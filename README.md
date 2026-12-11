@@ -6,15 +6,13 @@
   <img alt="HiveKit" src="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/banners/hive-kit-dark.svg" width="100%">
 </picture>
 
-<h1>HiveKit</h1>
+<br/>
 
-<p><b>Shared Swift logic, feed sync, JSON stores, and CLI tools powering every Hive app</b></p>
-
-<p><code>Swift 6.0 · Foundation · CloudKit · SwiftPM</code></p>
-
-<p><a href="#connected-projects">Connected Projects</a> · <a href="https://github.com/ndabney562">← Noah Dabney</a></p>
+<p><code>Swift 6.0 · Foundation · CloudKit · SwiftPM</code> · <a href="#connected-projects">Connected Projects</a> · <a href="https://github.com/ndabney562">← Noah Dabney</a></p>
 
 </div>
+
+<br/>
 
 <br/>
 
@@ -73,12 +71,16 @@ flowchart LR
 
 ## Connected Projects
 
-| Project | Relationship | Links |
-|---|---|---|
-| **HiveDesign** | Shared SwiftUI design tokens, icons & menu shell | [Repository](https://github.com/ndabney562/hive-design) |
-| **HiveMind AI (HiveTempo)** | Landing page & docs for HiveMind AI (HiveTempo) | [Live](https://ndabney562.github.io/hivetempo-site/) · [Repository](https://github.com/ndabney562/hivetempo-site) |
-| **HiveMind (Phone App)** | Phone-first PWA & Shortcuts AI router | [Live](https://ndabney562.github.io/hivemind-app/) · [Repository](https://github.com/ndabney562/hivemind-app) |
-| **HiveMind Studio** | Public home for HiveMind Studio publishing | [Live](https://ndabney562.github.io/hivemind-studio/) · [Repository](https://github.com/ndabney562/hivemind-studio) |
+<table width="100%">
+  <tr>
+    <td width="50%" valign="top"><b>HiveDesign</b><br/><sub>Shared SwiftUI design tokens, icons & menu shell</sub><br/><a href="https://github.com/ndabney562/hive-design">Repository</a></td>
+    <td width="50%" valign="top"><b>HiveMind AI (HiveTempo)</b><br/><sub>Landing page & docs for HiveMind AI (HiveTempo)</sub><br/><a href="https://ndabney562.github.io/hivetempo-site/"><b>Live</b></a> · <a href="https://github.com/ndabney562/hivetempo-site">Repository</a></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><b>HiveMind (Phone App)</b><br/><sub>Phone-first PWA & Shortcuts AI router</sub><br/><a href="https://ndabney562.github.io/hivemind-app/"><b>Live</b></a> · <a href="https://github.com/ndabney562/hivemind-app">Repository</a></td>
+    <td width="50%" valign="top"><b>HiveMind Studio</b><br/><sub>Public home for HiveMind Studio publishing</sub><br/><a href="https://ndabney562.github.io/hivemind-studio/"><b>Live</b></a> · <a href="https://github.com/ndabney562/hivemind-studio">Repository</a></td>
+  </tr>
+</table>
 
 <br/>
 
