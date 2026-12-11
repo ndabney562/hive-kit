@@ -128,4 +128,44 @@ import Testing
         #expect(BuildNumber.parse("2026111.0814") == nil)
         #expect(BuildNumber.parse("20261111.814") == nil)
     }
+
+    @Test func askGroundsPromptAndReturnsEngineAnswer() async {
+        let guide = Guide(cards: [card("sync", title: "How do I sync?")])
+        let engine = StubGuideEngine(name: "on-device", reply: "Open Settings and tap Sync.")
+        let result = await guide.ask("  How do I sync?  ", using: HiveAI(engines: [engine]))
+        #expect(result == .answer("Open Settings and tap Sync.", engine: "on-device"))
+    }
+
+    @Test func askEmptyQuestionReturnsNoneWithoutCallingEngines() async {
+        let guide = Guide(cards: [card("sync", title: "How do I sync?")])
+        let engine = StubGuideEngine(name: "on-device", reply: "Should not run")
+        let result = await guide.ask("   \n ", using: HiveAI(engines: [engine]))
+        #expect(result == .answer("", engine: "none"))
+    }
+
+    @Test func askFallsBackToPastePromptWhenUnavailable() async {
+        let guide = Guide(cards: [card("sync", title: "How do I sync?")])
+        let engine = StubGuideEngine(name: "on-device", reason: "Apple Intelligence is off")
+        let result = await guide.ask("Where is sync?", using: HiveAI(engines: [engine]))
+        if case .pastePrompt(let text) = result {
+            #expect(text.contains("ONLY the guide cards"))
+            #expect(text.contains("How do I sync?"))
+            #expect(text.contains("Question: Where is sync?"))
+        } else {
+            Issue.record("expected pastePrompt, got \(result)")
+        }
+    }
+}
+
+private struct StubGuideEngine: HiveAIEngine {
+    let name: String
+    var reason: String? = nil
+    var reply: String = ""
+    func unavailableReason() async -> String? { reason }
+    func answer(_ prompt: String, instructions: String) async throws -> String {
+        guard instructions.contains("ONLY the guide cards"), prompt.contains("Question:") else {
+            throw NSError(domain: "StubGuideEngine", code: 1)
+        }
+        return reply
+    }
 }
