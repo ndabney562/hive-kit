@@ -68,6 +68,28 @@ public struct Guide: Hashable, Sendable {
     static func fold(_ s: String) -> String {
         s.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
     }
+
+    /// Grounded instructions for the "Ask" box (hive-design spec 2026-11-11-hive-guide-design.md).
+    public func askInstructions() -> String {
+        "Answer using ONLY the guide cards provided below. Be concise and direct. If the cards do not cover the question, say so plainly without guessing."
+    }
+
+    /// Prompt containing every card's title and numbered steps followed by the user's question.
+    public func askPrompt(for question: String) -> String {
+        let trimmed = question.trimmingCharacters(in: .whitespacesAndNewlines)
+        let body = cards.map { card in
+            let steps = card.steps.enumerated().map { "\($0.offset + 1). \($0.element)" }.joined(separator: "\n")
+            return "\(card.title)\n\(steps)"
+        }.joined(separator: "\n\n")
+        return "\(body)\n\nQuestion: \(trimmed)"
+    }
+
+    /// Answers a typed question grounded in this guide's cards via `HiveAI`.
+    public func ask(_ question: String, using ai: HiveAI) async -> HiveAIResult {
+        let trimmed = question.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return .answer("", engine: "none") }
+        return await ai.answer(askPrompt(for: trimmed), instructions: askInstructions())
+    }
 }
 
 /// The apps' build numbers, `YYYYMMDD.HHMM` (e.g. `20261111.0814`). Anything else is not a build number.
