@@ -87,4 +87,25 @@ out=$(HIVE_FEED_LOCK="$t/feed.lock" HIVE_FEED_LOCK_TRIES=1 HIVE_NO_FEED= HIVE_HI
 echo "$out" | grep -q "stayed locked" || fail "locked feed message: $out"
 [ -f "$t/hm.log" ] && fail "nothing published while another upload holds the feed"
 [ -d "$t/feed.lock" ] || fail "the other upload's lock is left alone"
+# Optional REA release-exposure gate between archive and exportArchive.
+cat > "$t/xcodebuild" <<'X'
+#!/bin/sh
+if [ "$1" = archive ]; then
+  while [ $# -gt 0 ]; do
+    [ "$1" = -archivePath ] && mkdir -p "$2/Products/Applications/Demo.app"
+    shift
+  done
+elif [ "$1" = -exportArchive ]; then
+  echo "EXPORT_CALLED"
+fi
+X
+chmod +x "$t/xcodebuild"
+printf '#!/bin/sh\necho '\''{"normalized_result":{"summary":{"by_status":{"exposed":0}},"checks":[]}}'\''\n' > "$t/rea-ok"
+printf '#!/bin/sh\necho '\''{"normalized_result":{"summary":{"by_status":{"exposed":1}},"checks":[{"id":"text.credential_markers","status":"exposed"}]}}'\''\n' > "$t/rea-bad"
+chmod +x "$t/rea-ok" "$t/rea-bad"
+out=$(HIVE_REA_BIN="$t/rea-ok" HIVE_NO_FEED=1 HIVE_NO_REMIND=1 HOME="$t/my home" PATH="$t:$PATH" sh "$here/testflight.sh" "$t/app" Demo Demo)
+echo "$out" | grep -q "EXPORT_CALLED" || fail "rea-ok should allow exportArchive: $out"
+out=$(HIVE_REA_BIN="$t/rea-bad" HIVE_NO_FEED=1 HIVE_NO_REMIND=1 HOME="$t/my home" PATH="$t:$PATH" sh "$here/testflight.sh" "$t/app" Demo Demo 2>&1) && fail "rea-bad should block exportArchive"
+echo "$out" | grep -q "EXPORT_CALLED" && fail "rea-bad must stop before exportArchive: $out"
+echo "$out" | grep -q "1 exposed check(s)" || fail "rea-bad message missing: $out"
 echo "testflight.test.sh: all checks passed"

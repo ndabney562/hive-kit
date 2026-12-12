@@ -93,6 +93,44 @@ heavy() {
 }
 run heavy "testflight-$project" -- xcodebuild archive -project "$here/$project.xcodeproj" -scheme "$project" -destination generic/platform=iOS \
   -archivePath "$archive" -allowProvisioningUpdates "$@" -xcconfig "$signing" CURRENT_PROJECT_VERSION="$build"
+if [ "$dry" -eq 0 ] && [ -z "${HIVE_NO_REA:-}" ]; then
+  rea_bin=${HIVE_REA_BIN:-$(command -v rea || true)}
+  app_bundle=""
+  for candidate in "$archive/Products/Applications/"*.app; do
+    [ -d "$candidate" ] && { app_bundle=$candidate; break; }
+  done
+  if [ -n "$rea_bin" ] && [ -x "$rea_bin" ] && [ -n "$app_bundle" ]; then
+    if ! rea_json=$(cd "$HOME" && "$rea_bin" audit-release-exposure "$app_bundle" --json); then
+      echo "testflight.sh: REA release-exposure audit failed for $app_bundle" >&2
+      [ -n "${HIVE_EVIDENCE_OVERRIDE:-}" ] || exit 1
+    else
+      rea_exposed=$(printf '%s' "$rea_json" | python3 -I -c '
+import json, sys
+d = json.load(sys.stdin)
+res = d.get("normalized_result") or {}
+exposed = ((res.get("summary") or {}).get("by_status") or {}).get("exposed")
+if not isinstance(exposed, int):
+    sys.exit(2)
+hits = [c.get("id", "") for c in (res.get("checks") or []) if isinstance(c, dict) and c.get("status") == "exposed"]
+print(str(exposed) + ":" + ",".join(hits))
+' 2>/dev/null) || {
+        echo "testflight.sh: invalid JSON from REA release-exposure audit for $app_bundle" >&2
+        [ -n "${HIVE_EVIDENCE_OVERRIDE:-}" ] || exit 1
+        rea_exposed="0:"
+      }
+      exposed_count=${rea_exposed%%:*}
+      exposed_ids=${rea_exposed#*:}
+      if [ "$exposed_count" -gt 0 ]; then
+        if [ -n "${HIVE_EVIDENCE_OVERRIDE:-}" ]; then
+          echo "testflight.sh: WARNING: REA found $exposed_count exposed check(s) ($exposed_ids); continuing due to HIVE_EVIDENCE_OVERRIDE." >&2
+        else
+          echo "testflight.sh: REA release-exposure audit found $exposed_count exposed check(s) in $app_bundle ($exposed_ids). Fix before uploading, or set HIVE_EVIDENCE_OVERRIDE=\"<reason>\"." >&2
+          exit 1
+        fi
+      fi
+    fi
+  fi
+fi
 run xcodebuild -exportArchive -archivePath "$archive" -exportPath "$here/build/export" \
   -exportOptionsPlist "$here/Config/ExportOptions.plist" -allowProvisioningUpdates "$@"
 if [ "$dry" -eq 0 ]; then
