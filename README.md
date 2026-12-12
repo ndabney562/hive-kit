@@ -8,12 +8,30 @@
 
 <br/>
 
-<p><code>Swift 6.0 · Foundation · CloudKit · SwiftPM</code> · <a href="#connected-projects">Connected Projects</a> · <a href="https://github.com/ndabney562">← Noah Dabney</a></p>
+<p><a href="#what-this-is">What This Is</a> · <a href="#how-it-works">How It Works</a> · <a href="#for-developers">For Developers</a> · <a href="https://github.com/ndabney562">← Noah Dabney</a></p>
 
 </div>
 
-> [!TIP]
-> **TL;DR:** The shared Foundation Swift package powering Hive apps: Keychain token sharing, read-only GitHub/feed sync, JSON stores, and `HivePass`.
+## What This Is
+
+**HiveKit** is the shared behind-the-scenes engine that powers Noah's iPhone and Mac apps.
+
+- **Sign in once:** Lets you sign in on one Hive app and stay signed in across the rest.
+- **Keeps data in sync:** Safely loads project updates, schedules, and saved preferences.
+- **Connects apps together:** Gives every Hive app a shared way to link and open each other.
+
+## How It Works
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/diagrams/hive-kit-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/diagrams/hive-kit-light.svg">
+  <img alt="How HiveKit works" src="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/diagrams/hive-kit-dark.svg" width="100%">
+</picture>
+
+
+<a id="for-developers"></a>
+<details>
+<summary><b>For Developers — Technical Architecture, Setup &amp; Tests</b></summary>
 
 <br/>
 
@@ -35,12 +53,6 @@ The visual layer lives in [hive-design](https://github.com/ndabney562/hive-desig
 - **TestFlight public link:** `python3 -I scripts/asc_public_link.py <repo> --group NAME --description TEXT --contact-from <bundle id> [--dry-run]` makes an external group with a public link, adds the newest processed build, and submits it to beta review. It copies the review contact and feedback email from another app only where missing.
 
 ## Architecture
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/diagrams/hive-kit-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/diagrams/hive-kit-light.svg">
-  <img alt="hive-kit workflow diagram" src="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/diagrams/hive-kit-dark.svg" width="100%">
-</picture>
 
 ## Use it
 
@@ -65,14 +77,13 @@ The visual layer lives in [hive-design](https://github.com/ndabney562/hive-desig
 1. Make the change with a test, then run `swift test && sh scripts/testflight.test.sh && sh scripts/asc_check.test.sh && sh scripts/asc_public_link.test.sh`.
 2. Tag a new version (`git tag 1.0.1 && git push --tags`) and bump each consuming app's package version in the same week.
 
-<br/>
+</details>
 
 ## Connected Projects
 
-- **HiveDesign** — Shared SwiftUI design tokens, icons & menu shell · [Repository](https://github.com/ndabney562/hive-design)
-- **HiveMind AI (HiveTempo)** — Landing page & docs for HiveMind AI (HiveTempo) · [**Live**](https://ndabney562.github.io/hivetempo-site/) · [Repository](https://github.com/ndabney562/hivetempo-site)
-- **HiveMind (Phone App)** — Phone-first PWA & Shortcuts AI router · [**Live**](https://ndabney562.github.io/hivemind-app/) · [Repository](https://github.com/ndabney562/hivemind-app)
-- **HiveMind Studio** — Public home for HiveMind Studio publishing · [**Live**](https://ndabney562.github.io/hivemind-studio/) · [Repository](https://github.com/ndabney562/hivemind-studio)
+- **HiveDesign** — Shared visual look for all Hive Apple apps · [About](https://github.com/ndabney562/hive-design)
+- **HiveTempo Studio** — iPhone studio for social publishing and AI coaching · [**Try it**](https://ndabney562.github.io/hivetempo-site/) · [About](https://github.com/ndabney562/hivetempo-site)
+- **HiveMind (Phone App)** — Ask Apple, Claude & ChatGPT from one iPhone screen · [**Try it**](https://ndabney562.github.io/hivemind-app/) · [About](https://github.com/ndabney562/hivemind-app)
 
 <br/>
 
@@ -84,6 +95,6 @@ The visual layer lives in [hive-design](https://github.com/ndabney562/hive-desig
   <img alt="" src="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/dividers/rule-dark.svg" width="100%">
 </picture>
 
-<sub>Part of <a href="https://github.com/ndabney562">Noah Dabney (@ndabney562)</a> · Editorial Engineering Studio</sub>
+<sub><a href="https://github.com/ndabney562">Noah Dabney (@ndabney562)</a> · Brooklyn, NY</sub>
 
 </div>
