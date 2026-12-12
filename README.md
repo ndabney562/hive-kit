@@ -12,6 +12,9 @@
 
 </div>
 
+> [!TIP]
+> **TL;DR:** The shared Foundation Swift package powering Hive apps: Keychain token sharing, read-only GitHub/feed sync, JSON stores, and `HivePass`.
+
 <br/>
 
 The visual layer lives in [hive-design](https://github.com/ndabney562/hive-design); everything else a second Hive app needs lives here.
@@ -33,14 +36,11 @@ The visual layer lives in [hive-design](https://github.com/ndabney562/hive-desig
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  App["Hive iOS & macOS Apps"] --> HiveKit["HiveKit (HTTP, GitHub, AI, Stores)"]
-  App --> HivePass["HivePass (StoreKit 2 Entitlements)"]
-  HiveKit --> Keychain["Shared Keychain & App Group"]
-  HiveKit --> Tools["CLI Tools (hive-search, hive-pattern, hive-feed-check)"]
-  Scripts["Release Scripts (testflight.sh, asc_check.py)"] --> App
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/diagrams/hive-kit-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/diagrams/hive-kit-light.svg">
+  <img alt="hive-kit workflow diagram" src="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/diagrams/hive-kit-dark.svg" width="100%">
+</picture>
 
 ## Use it
 
