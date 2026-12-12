@@ -16,7 +16,9 @@ public struct Helper: Codable, Equatable, Sendable {
     public var cause: String       // what the person did, e.g. "slept over 7.0 h"
     public var effect: String      // what usually followed
     public var pairedDays: Int
-    public var sentence: String { "On days after you \(cause), you usually \(effect)." }
+    /// True when cause and effect fall on the same day; false when the effect is measured the next day.
+    public var sameDay: Bool = false
+    public var sentence: String { "On days \(sameDay ? "" : "after ")you \(cause), you usually \(effect)." }
 }
 
 public enum HelperThresholds {
@@ -53,17 +55,17 @@ public func findHelpers(signals: [DaySignals], outcomes: [DayOutcome]) -> [Helpe
             fp.append((v > median, hit ? 1 : 0))
         }
         if let h = compare(fp, cause: String(format: "walked over %.0f steps", median),
-                           effect: "hit your HiveBite target") { found.append(h) }
+                           effect: "hit your HiveBite target", sameDay: true) { found.append(h) }
     }
     return found
 }
 
-private func compare(_ pairs: [(high: Bool, rate: Double)], cause: String, effect: String) -> Helper? {
+private func compare(_ pairs: [(high: Bool, rate: Double)], cause: String, effect: String, sameDay: Bool = false) -> Helper? {
     guard pairs.count >= HelperThresholds.minPairs else { return nil }
     let high = pairs.filter(\.high).map(\.rate), low = pairs.filter { !$0.high }.map(\.rate)
     guard high.count >= HelperThresholds.minPerGroup, low.count >= HelperThresholds.minPerGroup else { return nil }
     let gap = high.reduce(0, +) / Double(high.count) - low.reduce(0, +) / Double(low.count)
-    return gap >= HelperThresholds.minGap ? Helper(cause: cause, effect: effect, pairedDays: pairs.count) : nil
+    return gap >= HelperThresholds.minGap ? Helper(cause: cause, effect: effect, pairedDays: pairs.count, sameDay: sameDay) : nil
 }
 
 func nextDay(_ day: String) -> String? {

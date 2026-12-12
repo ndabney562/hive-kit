@@ -50,3 +50,22 @@ import Testing
         #expect(!text.contains("because"))
     }
 }
+
+@Suite struct HelperTimingTests {
+    let t = Date(timeIntervalSince1970: 1_000)
+
+    @Test func sameDayStepsHelperIsWordedSameDay() {
+        var sig: [DaySignals] = [], out: [DayOutcome] = []
+        for i in 1...20 {
+            var d = DaySignals(day: String(format: "2026-11-%02d", i))
+            let walked = i.isMultiple(of: 2)
+            d.steps = Field(value: walked ? 9000 : 1500, confidence: .measured, updated: t)
+            sig.append(d)
+            out.append(DayOutcome(day: d.day, focusDone: 0, focusTotal: 0, foodTargetHit: walked))
+        }
+        let h = findHelpers(signals: sig, outcomes: out)
+        #expect(h.count == 1)
+        #expect(h[0].sentence.lowercased().hasPrefix("on days you walked"))
+        #expect(!h[0].sentence.lowercased().contains("after"))
+    }
+}

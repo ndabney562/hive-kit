@@ -43,17 +43,22 @@ public struct Baseline: Sendable {
     }
 
     /// The person's usual (median over the last 21 days) once learned; nil while warming up.
-    public func usual(_ m: Metric) -> Double? {
-        status(m) == .learned ? Baseline.median(values(m, in: window)) : nil
+    public func usual(_ m: Metric, weekday: Int? = nil) -> Double? {
+        status(m) == .learned ? Baseline.median(pool(m, weekday: weekday)) : nil
+    }
+
+    /// Recent values to compare against: the last 21 days, or (after six weeks) the same weekday within the last six weeks.
+    private func pool(_ m: Metric, weekday: Int?) -> [Double] {
+        if usesWeekdayAdjust, let weekday {
+            let same = values(m, in: all.suffix(Baseline.weekdayAdjustAfterDays).filter { Baseline.weekday($0.day) == weekday })
+            if same.count >= 3 { return same }
+        }
+        return values(m, in: window)
     }
 
     public func band(_ m: Metric, value: Double, weekday: Int?) -> Band {
         guard status(m) == .learned else { return .unknown }
-        var pool = values(m, in: window)
-        if usesWeekdayAdjust, let weekday {
-            let same = values(m, in: all.filter { Baseline.weekday($0.day) == weekday })
-            if same.count >= 3 { pool = same }
-        }
+        let pool = pool(m, weekday: weekday)
         let med = Baseline.median(pool)
         let spread = max(Baseline.median(pool.map { abs($0 - med) }), abs(med) * 0.1, 0.0001)
         let off = abs(value - med) / spread

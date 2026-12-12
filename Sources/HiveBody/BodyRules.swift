@@ -57,7 +57,8 @@ public func evaluate(_ c: BodyContext) -> [BodyAction] {
     let b = c.baseline
 
     if let sleep = c.today.sleepHours.value {
-        if let usual = b.usual(.sleepHours) {
+        let wd = Baseline.weekday(c.today.day)
+        if let usual = b.usual(.sleepHours, weekday: wd) {
             if sleep < usual {
                 switch b.band(.sleepHours, value: sleep, weekday: Baseline.weekday(c.today.day)) {
                 case .clearlyOff: out.append(.moveOrDropTasks)
@@ -71,7 +72,7 @@ public func evaluate(_ c: BodyContext) -> [BodyAction] {
     }
 
     if c.nowHour >= BodyThresholds.stepsCheckHour, let steps = c.today.steps.value {
-        if let usual = b.usual(.steps) {
+        if let usual = b.usual(.steps, weekday: Baseline.weekday(c.today.day)) {
             if steps < usual, b.band(.steps, value: steps, weekday: Baseline.weekday(c.today.day)) == .clearlyOff {
                 nudges.append(.walk)
             }
