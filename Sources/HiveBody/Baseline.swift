@@ -42,6 +42,11 @@ public struct Baseline: Sendable {
         return n >= Baseline.learnedAfterDays ? .learned : .warmingUp(daysHave: n)
     }
 
+    /// The person's usual (median over the last 21 days) once learned; nil while warming up.
+    public func usual(_ m: Metric) -> Double? {
+        status(m) == .learned ? Baseline.median(values(m, in: window)) : nil
+    }
+
     public func band(_ m: Metric, value: Double, weekday: Int?) -> Band {
         guard status(m) == .learned else { return .unknown }
         var pool = values(m, in: window)
