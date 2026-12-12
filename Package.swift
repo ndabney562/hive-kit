@@ -11,6 +11,8 @@ let package = Package(
         // Paid add-ons (HiveBeat, HiveStudio, HiveRounds and bundles): StoreKit 2 entitlements, no server, no third party.
         // Its views (locked card, paywall sheet) live in hive-design.
         .library(name: "HivePass", targets: ["HivePass"]),
+        // Body signals (biometrics phase 1): per-person daily summary, baselines, rules. No UI, Foundation only.
+        .library(name: "HiveBody", targets: ["HiveBody"]),
     ],
     targets: [
         .target(name: "HiveKit"),
@@ -20,6 +22,8 @@ let package = Package(
         .executableTarget(name: "hive-search", dependencies: ["HiveKit"]),
         .executableTarget(name: "hive-voice", dependencies: ["HiveKit"]),
         .target(name: "HivePass"),
+        .target(name: "HiveBody"),
+        .testTarget(name: "HiveBodyTests", dependencies: ["HiveBody"]),
         .testTarget(name: "HiveKitTests", dependencies: ["HiveKit"]),
         .testTarget(name: "HivePassTests", dependencies: ["HivePass"],
                     resources: [.copy("Hive.storekit")]),
