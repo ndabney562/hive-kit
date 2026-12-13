@@ -279,10 +279,12 @@ class GuardTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             fx = Fixture(tmp)
             guard = fx.root / "guard"
-            guard.write_text('#!/bin/sh\necho "skip=${HEAVY_GUARD_NO_SKIP:-unset}" > "$GUARD_LOG"; shift 3; "$@"\n')
+            guard.write_text('#!/bin/sh\necho "skip=${HEAVY_GUARD_NO_SKIP:-unset} exclusive=${HEAVY_GUARD_EXCLUSIVE:-unset}" > "$GUARD_LOG"; shift 3; "$@"\n')
             guard.chmod(0o755)
             fx.run("--build", "8", HEAVY_GUARD_BIN=str(guard), GUARD_LOG=str(fx.root / "g.log"))
-            self.assertEqual((fx.root / "g.log").read_text().strip(), "skip=1")
+            # 2026-12-13: a Unity job started beside the evidence run after heavy-guard's 20 min cap; simulator runs must
+            # hold the lock (docs/heavy-work.md), so release evidence is exclusive.
+            self.assertEqual((fx.root / "g.log").read_text().strip(), "skip=1 exclusive=1")
 
     def test_quiet_rerun_counts_only_the_rerun(self):
         with tempfile.TemporaryDirectory() as tmp:
