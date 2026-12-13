@@ -273,6 +273,17 @@ class GuardTest(unittest.TestCase):
             self.assertTrue(data["under_load"])
             self.assertFalse(data["quiet_rerun"])
 
+    def test_release_runs_never_let_heavy_guard_skip(self):
+        # Build 20261213.1021: heavy-guard skipped the UI tests ("none outside *.md ... changed"), so the run had
+        # no screenshots and the gate stopped the upload. Release evidence always runs every test.
+        with tempfile.TemporaryDirectory() as tmp:
+            fx = Fixture(tmp)
+            guard = fx.root / "guard"
+            guard.write_text('#!/bin/sh\necho "skip=${HEAVY_GUARD_NO_SKIP:-unset}" > "$GUARD_LOG"; shift 3; "$@"\n')
+            guard.chmod(0o755)
+            fx.run("--build", "8", HEAVY_GUARD_BIN=str(guard), GUARD_LOG=str(fx.root / "g.log"))
+            self.assertEqual((fx.root / "g.log").read_text().strip(), "skip=1")
+
     def test_quiet_rerun_counts_only_the_rerun(self):
         with tempfile.TemporaryDirectory() as tmp:
             fx = Fixture(tmp)

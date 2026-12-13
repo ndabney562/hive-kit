@@ -249,7 +249,10 @@ def run_tests(repo, app, cmds):
     if os.access(guard, os.X_OK):
         cmd = [guard, "--retry-quiet", f"{app}-tests", "--"] + cmd
     start = time.time()
-    proc = subprocess.Popen(cmd, cwd=str(repo), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    # Release evidence needs every test and its screenshots, so heavy-guard may never skip a run here as "unchanged"
+    # (build 20261213.1021 had no UI screenshots because of that skip).
+    env = {**os.environ, "HEAVY_GUARD_NO_SKIP": "1"}
+    proc = subprocess.Popen(cmd, cwd=str(repo), env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     out = []
     rerun_at, before_rerun = None, set()
     for line in proc.stdout:
