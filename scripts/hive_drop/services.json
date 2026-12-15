@@ -1,0 +1,3 @@
+{
+  "guitar-arranger": "/Users/noahdabney/AI.Stuff/Apps/HiveBeat/arranger/.venv/bin/python -m hivearranger.job {job_dir} {out_dir}"
+}
