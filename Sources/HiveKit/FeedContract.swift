@@ -107,7 +107,16 @@ public enum FeedContract {
     public static func check(_ fetch: @escaping HiveFeedReader.Fetch, contracts: [Contract] = known) async -> [Result] {
         var out: [Result] = []
         for c in contracts {
-            guard let data = try? await fetch(c.app) else { continue }
+            let data: Data
+            do {
+                guard let fetched = try await fetch(c.app) else { continue }
+                data = fetched
+            } catch HiveFeedError.tooLarge(let bytes) {
+                out.append(Result(app: c.app, reader: c.reader, problems: ["over 64 KB (\(bytes / 1024) KB)"]))
+                continue
+            } catch {
+                continue
+            }
             let problems = c.check(data)
             if !problems.isEmpty { out.append(Result(app: c.app, reader: c.reader, problems: problems)) }
         }

@@ -1,7 +1,17 @@
 # Handoff archive: hive-kit
 
-Older `Done` entries moved verbatim from `HANDOFF.md` (2026-11-07 to 2026-11-15).
+Older `Done` entries moved verbatim from `HANDOFF.md` (2026-11-07 to 2026-11-18).
 
+- **2026-11-18 (Claude Opus 5.5, Hive build order #36, Voice 18): 1.24.0 `HiveVoice`: one writing voice for every AI.** `VoiceProfile` (`brief`, `check`, `correct`), `swift run hive-voice`. Tests `HiveVoiceTests` (5).
+- **2026-11-18 (Claude Opus 5.5, Hive build order #35, Onboard 60): 1.23.0 `HiveSetup`: first-launch setup rules for any Hive app.** `SetupStep`, `HiveSetup`, `HiveSetup.problems(steps)`. Tests `HiveSetupTests` (6).
+- **2026-11-18 (Claude Opus 5.5, Hive build order #32, Link 62): 1.22.0 `HiveLink`: one route table for links into a Hive app.** `HiveLink`, `hive-link-check`. Tests `HiveLinkTests` (6).
+- **2026-11-18 (Claude Opus 5.5): 1.21.0 release changes and every app's newest release** (Hive build order #28, Release 14). `evidence.py` records `baseline`, `changes`, `checks`, and `apps` feed merge with lock (`~/.hive-releases-feed.lock`).
+- **2026-11-17 (Claude Opus 5.5): 1.20.0 `FeedContract` + `hive-feed-check`** (Hive build order #11, Contract 56). Checks feed files against reader `Decodable` types. Tests `FeedContractTests`.
+- **2026-11-17 (Claude Opus 5.5): 1.19.1 fixture dates relative to now.** `{{month}}` and `{{day+N}}` in `HiveFixture`.
+- **2026-11-17 (Claude Opus 5.5): 1.19.0 `JobsSummary`** (Hive build order #10, Watch 11). Decodes `jobs.json`.
+- **2026-11-17 (Claude Opus 5.5): 1.18.1 `HiveFixture` local day** + **1.18.0 `HiveFixture`** (Hive build order #9, Fixture 57).
+- **2026-11-17 (Gemini 4 Hydrogen): `HiveErrorText`, `OpenInApp` whitespace guard, `HiveStatus.line(_:WorldSummary)` tests.**
+- **2026-11-17 (Claude Opus 5.5): 1.17.0 `Budget.renewals`** (#4), **1.16.0 `BusinessSummary.budget`** (#3), **1.15.0 `Income.payouts`** (#2), **1.14.0 `BusinessSummary.income` + `IncomeGoal`** (#1).
 - **2026-11-15 17:40 (Claude Opus 5.5): `etsy` joins the Hive feed** (Etsy sales loop, Noah's design 2026-11-15). Rows in `docs/hive-feed.md`, example `docs/hive-feed/etsy.json` (the real 2026-11-15 proof run). No Swift summary type: nothing reads it yet (like `ideas`); add `EtsySummary` when a second app needs it. Writer: Etsy repo `scripts/sales_loop.py --feed`, task `etsy-sales-loop` (Mondays 7:00). Next step: none here.
 - **Done:** 2026-11-15 (Gemini 4 Hydrogen, audit Phase 2) **Feed schema parity (`ScoreSummary.repos`, `ReleasesSummary`, `IdeasSummary`), `HiveApp.world`, and CI script checks.**
   - `HiveFeed.swift`: added `ScoreSummary.repos`, `ReleasesSummary`, and `IdeasSummary` matching `docs/hive-feed.md`.
