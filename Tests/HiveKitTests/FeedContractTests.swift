@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 import Testing
 @testable import HiveKit
 
@@ -72,5 +75,67 @@ struct FeedContractTests {
         let found = await HiveFeedReader { $0 == "iphone" ? file : nil }
             .contractProblems(extra: [FeedContract.Contract(app: "iphone", Phone.self)])
         #expect(found == [FeedContract.Result(app: "iphone", reader: "Phone", problems: ["summary.free_gb: missing"])])
+    }
+
+    @Test func contentsPathPercentEncodesBranchCharacters() {
+        let path = HiveFeedReader.contentsPath(repo: "acme/hive-feed", branch: "feat/a&b#c+1?x=y", app: "hive-tempo")
+        #expect(path == "/repos/acme/hive-feed/contents/hive-tempo.json?ref=feat%2Fa%26b%23c%2B1%3Fx%3Dy")
+    }
+
+    @Test func decodeContentsHandlesValidEmptyOversizedInvalidAndMissingContent() throws {
+        let raw = Data(#"{"hello":"world"}"#.utf8)
+        let validJSON = try JSONSerialization.data(withJSONObject: ["content": raw.base64EncodedString() + "\n"])
+        #expect(try HiveFeedReader.decodeContents(validJSON) == raw)
+
+        let emptyJSON = try JSONSerialization.data(withJSONObject: ["content": "", "size": 0])
+        #expect(try HiveFeedReader.decodeContents(emptyJSON) == Data())
+
+        let oversizedEmpty = try JSONSerialization.data(withJSONObject: ["content": "", "encoding": "none", "size": 1_500_000])
+        #expect(throws: HiveFeedError.tooLarge(bytes: 1_500_000)) {
+            _ = try HiveFeedReader.decodeContents(oversizedEmpty)
+        }
+
+        let oversizedOmitted = try JSONSerialization.data(withJSONObject: ["encoding": "none", "size": 1_500_000])
+        #expect(throws: HiveFeedError.tooLarge(bytes: 1_500_000)) {
+            _ = try HiveFeedReader.decodeContents(oversizedOmitted)
+        }
+
+        let badJSON = try JSONSerialization.data(withJSONObject: ["content": "!!!not-base64!!!"])
+        #expect(throws: FetchError.github(status: 200, message: "not base64")) {
+            _ = try HiveFeedReader.decodeContents(badJSON)
+        }
+
+        let missingJSON = try JSONSerialization.data(withJSONObject: ["size": 120])
+        #expect(throws: FetchError.github(status: 200, message: "missing content")) {
+            _ = try HiveFeedReader.decodeContents(missingJSON)
+        }
+    }
+
+    @Test func contractProblemsReportsOversizedFeedWithActualSize() async {
+        let oversizedJSON = Data(#"{"content":"","encoding":"none","size":1500000}"#.utf8)
+        let reader = HiveFeedReader { app in
+            guard app == "tools" else { return nil }
+            return try HiveFeedReader.decodeContents(oversizedJSON)
+        }
+        let found = await reader.contractProblems()
+        #expect(found == [FeedContract.Result(app: "tools", reader: "ToolsSummary", problems: ["over 64 KB (1464 KB)"])])
+    }
+
+    @Test func contentsRequestsObjectMediaTypeAndReportsOversizedSize() async {
+        let clock = TestClock()
+        let flow = DeviceFlow(clientID: "Iv1.test", transport: StubTransport(script: []), now: clock.now, sleep: clock.sleep)
+        let safe = MemorySafe(Token(accessToken: "ghu_a", expiresAt: clock.now().addingTimeInterval(3600),
+                                    refreshToken: "ghr_a", refreshExpiresAt: clock.now().addingTimeInterval(86400)))
+        let stub = StubTransport { request in
+            if request.url?.path.hasSuffix("/contents/tools.json") == true {
+                #expect(request.value(forHTTPHeaderField: "Accept") == "application/vnd.github.object+json")
+                return HTTPReply(status: 200, data: Data(#"{"type":"file","encoding":"none","size":1500000}"#.utf8))
+            }
+            return HTTPReply(status: 404, data: Data())
+        }
+        let client = GitHubClient(keeper: TokenKeeper(flow: flow, safe: safe), transport: stub, now: clock.now)
+        let reader = HiveFeedReader(client: client, repo: "acme/hive-feed", branch: "hive")
+        let found = await reader.contractProblems()
+        #expect(found == [FeedContract.Result(app: "tools", reader: "ToolsSummary", problems: ["over 64 KB (1464 KB)"])])
     }
 }

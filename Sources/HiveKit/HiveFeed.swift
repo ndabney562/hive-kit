@@ -20,7 +20,16 @@ public enum HiveFeed {
 }
 
 private struct Probe: Decodable { var schema: Int }
-private struct Contents: Decodable { var content: String }
+private struct Contents: Decodable {
+    var content: String?
+    var size: Int?
+}
+
+public enum HiveFeedError: Error, Equatable, Sendable {
+    /// GitHub's Contents API omitted or emptied `content` because the file exceeds its inline limit
+    /// (and the 64 KB feed contract limit). Carries the reported byte size so `FeedContract` can report it.
+    case tooLarge(bytes: Int)
+}
 
 public struct HiveFeedEnvelope<Summary: Decodable & Sendable>: Decodable, Sendable {
     public struct Detail: Decodable, Equatable, Sendable {
@@ -402,15 +411,52 @@ public struct HiveFeedReader: Sendable {
         self.fetch = { app in try await Self.contents(client: client, repo: repo, branch: branch, app: app) }
     }
 
-    static func contents(client: GitHubClient, repo: String, branch: String, app: String) async throws -> Data? {
-        guard let data = try await client.rest("/repos/\(repo)/contents/\(app).json?ref=\(branch)", missing: [404]) else {
-            return nil
-        }
+    private static let pathSegmentAllowed: CharacterSet = {
+        var set = CharacterSet.urlPathAllowed
+        set.remove(charactersIn: "/?#%")
+        return set
+    }()
+
+    private static let queryValueAllowed: CharacterSet = {
+        var set = CharacterSet.urlQueryAllowed
+        set.remove(charactersIn: "&=#+?/%")
+        return set
+    }()
+
+    /// Builds a percent-encoded GitHub REST Contents path compatible with `GitHubClient.rest(_:missing:)`.
+    public static func contentsPath(repo: String, branch: String, app: String) -> String {
+        let encodedRepo = repo.split(separator: "/", omittingEmptySubsequences: false)
+            .map { String($0).addingPercentEncoding(withAllowedCharacters: pathSegmentAllowed) ?? String($0) }
+            .joined(separator: "/")
+        let encodedApp = app.addingPercentEncoding(withAllowedCharacters: pathSegmentAllowed) ?? app
+        let encodedBranch = branch.addingPercentEncoding(withAllowedCharacters: queryValueAllowed) ?? branch
+        return "/repos/\(encodedRepo)/contents/\(encodedApp).json?ref=\(encodedBranch)"
+    }
+
+    /// Decodes a GitHub Contents API JSON reply for a feed file.
+    /// When GitHub omits or empties `content` for an oversized file (>64 KB), throws `HiveFeedError.tooLarge(bytes:)`
+    /// so `FeedContract.check` reports the actual size violation instead of hiding it or discarding the size.
+    public static func decodeContents(_ data: Data) throws -> Data {
         let wrapped = try JSONDecoder().decode(Contents.self, from: data)
-        guard let file = Data(base64Encoded: wrapped.content, options: .ignoreUnknownCharacters) else {
+        let trimmed = wrapped.content?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if trimmed.isEmpty, let size = wrapped.size, size > 64 * 1024 {
+            throw HiveFeedError.tooLarge(bytes: size)
+        }
+        guard let content = wrapped.content else {
+            throw FetchError.github(status: 200, message: "missing content")
+        }
+        guard let file = Data(base64Encoded: content, options: .ignoreUnknownCharacters) else {
             throw FetchError.github(status: 200, message: "not base64")
         }
         return file
+    }
+
+    public static func contents(client: GitHubClient, repo: String, branch: String, app: String) async throws -> Data? {
+        let path = contentsPath(repo: repo, branch: branch, app: app)
+        guard let data = try await client.rest(path, missing: [404], accept: "application/vnd.github.object+json") else {
+            return nil
+        }
+        return try decodeContents(data)
     }
 
     /// Any other source of the feed files, e.g. HiveMind's iPhone asking its Mac hub (it holds no GitHub token).

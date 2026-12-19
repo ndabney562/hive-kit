@@ -37,13 +37,13 @@ public struct GitHubClient: Sendable {
     }
 
     /// GET a REST path ("/repos/o/r/git/trees/…"); nil for the statuses in `missing` (e.g. 403/404 when a feature is off).
-    public func rest(_ path: String, missing: Set<Int> = []) async throws -> Data? {
+    public func rest(_ path: String, missing: Set<Int> = [], accept: String = "application/vnd.github+json") async throws -> Data? {
         var components = URLComponents(url: Self.api, resolvingAgainstBaseURL: false)!
         let parts = path.split(separator: "?", maxSplits: 1)
         components.percentEncodedPath = String(parts[0])
         components.percentEncodedQuery = parts.count > 1 ? String(parts[1]) : nil
         var request = URLRequest(url: components.url!)
-        request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+        request.setValue(accept, forHTTPHeaderField: "Accept")
         request.setValue("2022-11-28", forHTTPHeaderField: "X-GitHub-Api-Version")
         let reply = try await send(request)
         // A rate limit can come back as a 403: report it, never mistake it for "feature off".
