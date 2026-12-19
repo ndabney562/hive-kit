@@ -452,7 +452,8 @@ public struct HiveFeedReader: Sendable {
     }
 
     public static func contents(client: GitHubClient, repo: String, branch: String, app: String) async throws -> Data? {
-        guard let data = try await client.rest(contentsPath(repo: repo, branch: branch, app: app), missing: [404]) else {
+        let path = contentsPath(repo: repo, branch: branch, app: app)
+        guard let data = try await client.rest(path, missing: [404], accept: "application/vnd.github.object+json") else {
             return nil
         }
         return try decodeContents(data)

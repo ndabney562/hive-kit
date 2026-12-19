@@ -117,4 +117,22 @@ struct FeedContractTests {
         let found = await reader.contractProblems()
         #expect(found == [FeedContract.Result(app: "tools", reader: "ToolsSummary", problems: ["over 64 KB (1464 KB)"])])
     }
+
+    @Test func contentsRequestsObjectMediaTypeAndReportsOversizedSize() async {
+        let clock = TestClock()
+        let flow = DeviceFlow(clientID: "Iv1.test", transport: StubTransport(script: []), now: clock.now, sleep: clock.sleep)
+        let safe = MemorySafe(Token(accessToken: "ghu_a", expiresAt: clock.now().addingTimeInterval(3600),
+                                    refreshToken: "ghr_a", refreshExpiresAt: clock.now().addingTimeInterval(86400)))
+        let stub = StubTransport { request in
+            if request.url?.path.hasSuffix("/contents/tools.json") == true {
+                #expect(request.value(forHTTPHeaderField: "Accept") == "application/vnd.github.object+json")
+                return HTTPReply(status: 200, data: Data(#"{"type":"file","encoding":"none","size":1500000}"#.utf8))
+            }
+            return HTTPReply(status: 404, data: Data())
+        }
+        let client = GitHubClient(keeper: TokenKeeper(flow: flow, safe: safe), transport: stub, now: clock.now)
+        let reader = HiveFeedReader(client: client, repo: "acme/hive-feed", branch: "hive")
+        let found = await reader.contractProblems()
+        #expect(found == [FeedContract.Result(app: "tools", reader: "ToolsSummary", problems: ["over 64 KB (1464 KB)"])])
+    }
 }
